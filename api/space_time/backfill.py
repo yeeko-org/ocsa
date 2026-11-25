@@ -38,7 +38,7 @@ from space_time.geolocate import apply_geolocation, resolve_geometry, \
 from space_time.geometry import has_geometry, has_geometry_q
 from space_time.models import Location
 
-DEFAULT_OUT = ".claude/geolocate_review.csv"
+DEFAULT_OUT = ".claude/geolocate_review.csv"  # nopath
 DEFAULT_BACKUP = ".claude/geolocate_fill_{day}.json"
 COMPARED_FIELDS = ("state", "municipality", "locality")
 DEFAULT_CHANGES = ".claude/geolocate_fill_changes_{day}.csv"

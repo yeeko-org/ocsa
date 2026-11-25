@@ -5,8 +5,10 @@ lo revierte con el respaldo que dejó y compara fila por fila contra la
 foto que tomó antes de empezar. Todo ocurre dentro de una transacción
 que se revierte al final: la base queda como estaba, corra bien o mal.
 
+    ```
     python .claude/diagnostics/geolocate_backup_roundtrip.py \\
         [muestra] [dictamen.csv ...]
+    ```
 
 Con CSV de dictámenes ejercita también la limpieza de comentarios: sin
 ellos `comments` y `details` nunca cambian y el respaldo de esos dos

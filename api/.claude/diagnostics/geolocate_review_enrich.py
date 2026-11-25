@@ -5,7 +5,7 @@ Solo lectura. Recorre el mismo universo que `geolocate_locations --review`
 agrega población, ámbito y distancias de la localidad capturada y de la
 calculada, para que la revisión a mano pueda juzgar cada fila.
 
-    python .claude/diagnostics/geolocate_review_enrich.py
+    python .claude/diagnostics/geolocate_review_enrich.py  # nopath
 """
 
 import csv
@@ -26,9 +26,9 @@ from space_time.geolocate import (  # noqa: E402
 from space_time.backfill import (  # noqa: E402
     COMPARED_FIELDS, computed_value, located)
 
-OUT_CSV = Path(".claude/geolocate_review_analizado.csv")
-OUT_JSONL = Path(".claude/geolocate_review_raw.jsonl")
-OUT_TALLY = Path(".claude/geolocate_review_tally.json")
+OUT_CSV = Path(".claude/geolocate_review_analizado.csv")  # nopath
+OUT_JSONL = Path(".claude/geolocate_review_raw.jsonl")  # nopath
+OUT_TALLY = Path(".claude/geolocate_review_tally.json")  # nopath
 AGEEML_CSV = Path("space_time/geo_files/localidades.csv")
 
 

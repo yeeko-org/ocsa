@@ -49,7 +49,7 @@ def approved_q() -> Q:
     """Ubicación aprobada, definición única del módulo (adr-0022).
 
     Aprobada y dibujable en el mapa son la misma pregunta, y la responde
-    la bandera del status —la misma que `api/views/map/visibility.py`—,
+    la bandera del status —la misma que `api/api/views/map/visibility.py`—,
     no una lista de nombres: quien agregue un status nuevo ajusta su
     `is_public` y no tiene que acordarse de este archivo.
     """

@@ -1,7 +1,7 @@
 """Criterio único de visibilidad del mapa público (docs `adr-0022`).
 
 Cuida que pins, facetas y actores no vuelvan a divergir. Los helpers
-que se ejercitan viven en `api/views/map/visibility.py` y se prueban
+que se ejercitan viven en `api/api/views/map/visibility.py` y se prueban
 desde aquí porque `api/` no es una app instalada y el runner no
 descubriría sus tests.
 """

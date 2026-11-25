@@ -84,7 +84,7 @@ construirse—, y `first`/`second` emiten el subtítulo sin numerar (`adr-0011`)
 porque su esquema acota las referencias a `ge=1` y un `[0]` rompe la
 validación. `pdf_import/clean.py` y `source/link_match.py` (`LinkMatcher`, cotejo enlace → título impreso) quedan fuera del contrato a propósito.
 
-El hilo de la nota por enlace (`pipeline_thread`) cierra su conexión con `connections.close_all()` en el `finally`; el `connection.close()` comentado de `api/views/scraping/views.py` sigue igual (`adr-0002`).
+El hilo de la nota por enlace (`pipeline_thread`) cierra su conexión con `connections.close_all()` en el `finally`; el `connection.close()` comentado de `api/api/views/scraping/views.py` sigue igual (`adr-0002`).
 
 ---
 

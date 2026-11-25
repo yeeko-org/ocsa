@@ -3,8 +3,9 @@ from django.db import migrations, models
 
 
 # key_name, public_name, order, hide_when_empty — el orden viene del
-# registro que el front llevaba a mano en `nuxt/composables/filters.js`;
-# los dos «6» son los que ya tenía, no un empate nuevo.
+# registro que el front llevaba a mano en
+# `nuxt/composables/filters.js`; los dos «6» son los que ya tenía,  # nopath
+# no un empate nuevo.
 INITIAL_GROUPS = [
     ("register", "Registro", 4, False),
     ("validation", "Validación", 5, False),

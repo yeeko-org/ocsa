@@ -4,7 +4,7 @@ Solo lectura: saca a CSV lo que `space_time/far_pins.py` selecciona, que
 es la misma selección que aplica el comando
 `flag_locations_for_review`.
 
-    venv/bin/python .claude/diagnostics/far_pins.py [umbral_km]
+    venv/bin/python .claude/diagnostics/far_pins.py [umbral_km]  # nopath
 """
 
 import csv

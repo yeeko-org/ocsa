@@ -4,8 +4,10 @@ Insumo para decidir la corrida real de `--fill`: cuántas filas toca,
 qué toca en cada una, y cómo se reparte eso por estatus de ubicación.
 No lee la base ni escribe nada fuera del `.md` de salida.
 
+    ```
     venv/bin/python .claude/diagnostics/geolocate_review_tally.py \
         .claude/geolocate_review_2026-08-27c.csv
+    ```
 """
 
 import sys

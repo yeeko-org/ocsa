@@ -6,7 +6,7 @@ candidato del catálogo explica. Estos son los que además tienen proyecto:
 se dictaminaron uno por uno y la razón de cada uno vive en `TABLE`, no en
 el CSV, para que el dictamen se pueda revisar y regenerar.
 
-Lee `.claude/legacy_names_verdicts_project.csv` (la rebanada con proyecto
+Lee `api/.claude/legacy_names_verdicts_project.csv` (la rebanada con proyecto
 del corrido de `resolve_legacy_names`) y reescribe el CSV que consume el
 `--fill`:
 
@@ -82,13 +82,13 @@ TABLE = {
  (16218, "Pueblo Cuautepec"): (D, "", "", COL),
 }
 
-src = os.path.join(BASE, ".claude/legacy_names_verdicts_project.csv")
+src = os.path.join(BASE, ".claude/legacy_names_verdicts_project.csv")  # nopath
 rows = [r for r in csv.DictReader(open(src)) if r["verdict"] == "sin_resolver"]
 missing = [(r["location_id"], r["legacy_value"]) for r in rows
            if (int(r["location_id"]), r["legacy_value"]) not in TABLE]
 assert not missing, missing
 out = os.path.join(
-    BASE, ".claude/verdicts/legacy_names_manual_project.csv")
+    BASE, ".claude/verdicts/legacy_names_manual_project.csv")  # nopath
 fields = ["location_id", "project_id", "legacy_value", "scope_municipality",
           "has_geometry", "verdict", "candidate_name", "candidate_id",
           "reason"]

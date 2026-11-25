@@ -4,7 +4,9 @@ Lee `00mun.shp` tal como lo lee `load_geometries` (pyogrio.raw, WKB en
 EPSG:6372) y compara el área de cada municipio antes y después de
 `shapely.simplify(tolerancia)`. No toca la base ni escribe nada.
 
+    ```
     python .claude/diagnostics/municipality_simplify_area.py [tolerancia]
+    ```
 
 La tolerancia por defecto es 50 m, la de `DEFAULT_SIMPLIFIED_M`.
 """
