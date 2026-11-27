@@ -10,10 +10,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
 })
 
 // Toda ubicación cuelga de un proyecto (adr-0035).
@@ -34,7 +30,6 @@ const dest_collection = computed(() => {
     <PanelList
       :results="dest_collection.results"
       :collection_data="dest_collection.collection_data"
-      :show_details="show_details"
     />
   </v-card>
 </template>

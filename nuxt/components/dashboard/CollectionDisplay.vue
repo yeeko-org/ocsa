@@ -33,7 +33,6 @@ const props = defineProps({
 const results = ref([])
 const q_value = ref("")
 const loading_fetch = ref(false)
-const show_details = ref(false)
 const total_count = ref(0)
 const available_sorts = ref([
   {
@@ -124,7 +123,6 @@ function realApplyFilters(page=null) {
       childRef.value.resetPage()
   }
   loading_fetch.value = true
-  show_details.value = false
   error_message.value = null
   let collection_name = collection_data.value.snake_name
   if (collection_data.value.is_category)
@@ -162,15 +160,6 @@ function realApplyFilters(page=null) {
       total_count.value = res.total
       results.value = res.results
     }
-    changeShowDetails()
-  })
-}
-
-function changeShowDetails() {
-  nextTick(() => {
-    setTimeout(() => {
-      show_details.value = true
-    }, 10)
   })
 }
 
@@ -189,7 +178,6 @@ function resetFilters() {
   }
   results.value = []
   total_count.value = 0
-  show_details.value = false
   loading_fetch.value = false
   visible_filters.value = []
 }
@@ -430,7 +418,6 @@ function selectItem(item) {
       ref="childRef"
       :results="sorted_results"
       :collection_data="collection_data"
-      :show_details="show_details"
       :final_filters="final_filters"
       :total_count="total_count || init_total_count"
       :is_mini="is_mini"

@@ -13,10 +13,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   collection_data: Object,
 })
 
@@ -118,7 +114,6 @@ const event_indirect_filters = computed(() => {
       <PanelsResult
         :results="others_parents"
         :collection_data="schemas.collections_dict['actor']"
-        :show_details="show_details"
         :total_count="others_parents.length"
         in_sheet
         is_simple
@@ -134,7 +129,6 @@ const event_indirect_filters = computed(() => {
       <PanelsResult
         :results="children_actors"
         :collection_data="schemas.collections_dict['actor']"
-        :show_details="show_details"
         :total_count="children_actors.length"
         in_sheet
         is_simple
@@ -153,7 +147,6 @@ const event_indirect_filters = computed(() => {
       <PanelsResult
         :results="projects"
         :collection_data="schemas.collections_dict['project']"
-        :show_details="show_details"
         :total_count="projects.length"
         in_sheet
         is_simple
@@ -172,7 +165,6 @@ const event_indirect_filters = computed(() => {
       <PanelsResult
         :results="notes"
         :collection_data="schemas.collections_dict['note']"
-        :show_details="show_details"
         :total_count="notes.length"
         in_sheet
         is_simple

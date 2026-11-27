@@ -13,10 +13,6 @@ const props = defineProps({
   mentions: Array,
   collection_data: Object,
   is_small: Boolean,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
 })
 
 const sector_group_node = computed(() => {
@@ -38,7 +34,6 @@ const sector_group = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
   >
     <template #details>

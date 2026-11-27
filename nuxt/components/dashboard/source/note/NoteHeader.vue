@@ -16,10 +16,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   parent: String,
   is_simple: Boolean,
 })
@@ -51,7 +47,6 @@ const events_count = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
     :height="74"
   >

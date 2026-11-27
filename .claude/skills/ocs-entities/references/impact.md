@@ -6,8 +6,7 @@ El flag `is_potential` distingue si ya ocurrió (`False`) o podría ocurrir (`Tr
 
 ## Modelos principales
 
-- **`impact.Impact`** — registro de una afectación en una mención.
-  Campos clave: `mention` (FK), `impact_type` (FK), `impact_subtype` (FK, opcional), `description`, `is_potential` (bool).
+- **`impact.Impact`** — registro de una afectación en una mención. Campos clave: `mention` (FK), `impact_type` (FK), `impact_subtype` (FK, opcional), `description`, `is_potential` (bool).
 - La afectación no tiene ubicación propia: su lugar es el del proyecto de la mención (`space_time.Location` cuelga solo del proyecto).
 - Si el impacto implica desplazamiento de personas, puede tener un `df.Displacement` relacionado (ver `references/displacement.md`).
 
@@ -22,5 +21,4 @@ El flag `is_potential` distingue si ya ocurrió (`False`) o podría ocurrir (`Tr
 
 **`ImpactType`** (CatalogType → ImpactGroup) — tipo concreto de afectación dentro de un grupo. Solo se usan los que tienen `status_validation='validated'`. El campo `has_displacement` indica si este tipo puede generar un `Displacement`.
 
-**`ImpactSubtype`** (CatalogType → ImpactType) — subtipo opcional para mayor
-precisión dentro del tipo.
+**`ImpactSubtype`** (CatalogType → ImpactType) — subtipo opcional para mayor precisión dentro del tipo.

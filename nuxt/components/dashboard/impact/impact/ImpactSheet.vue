@@ -10,10 +10,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
 })
 
 const note_collection = computed(() => {
@@ -29,7 +25,6 @@ const note_collection = computed(() => {
       v-if="full_main.note"
       :results="[full_main.note]"
       :collection_data="note_collection"
-      :show_details="true"
     />
   </v-card>
 </template>

@@ -4,10 +4,8 @@ Hecho narrado en la nota que afecta al proyecto o a sus actores. Los eventos se 
 
 ## Modelos principales
 
-- **`event.Event`** — registro del evento en una mención. Campos clave: `mention` (FK), `event_type` (FK), `purpose` (FK, solo para grupo legal),
-  `description`, `date` (aproximada), `number_women/men/mix`.
-- **`event.Involved`** — vínculo entre un `Participant` y un `Event`. Campos: `event` (FK), `participant` (FK), `involved_role` (FK, opcional),
-  `number_women/men/mix`.
+- **`event.Event`** — registro del evento en una mención. Campos clave: `mention` (FK), `event_type` (FK), `purpose` (FK, solo para grupo legal), `description`, `date` (aproximada), `number_women/men/mix`.
+- **`event.Involved`** — vínculo entre un `Participant` y un `Event`. Campos: `event` (FK), `participant` (FK), `involved_role` (FK, opcional), `number_women/men/mix`.
 - El evento no tiene ubicación propia: su lugar es el del proyecto de la mención (`space_time.Location` cuelga solo del proyecto).
 
 ## Los 4 grupos de evento

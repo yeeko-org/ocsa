@@ -1,8 +1,6 @@
 # Eventos
 
-Un **evento** es un hecho narrado en una nota que afecta al proyecto
-o a sus actores. Hay tres grandes familias de eventos, organizadas
-en `event_eventgroup`:
+Un **evento** es un hecho narrado en una nota que afecta al proyecto o a sus actores. Hay tres grandes familias de eventos, organizadas en `event_eventgroup`:
 
 | `event_eventgroup.id` | Nombre | Qué registra |
 |-----------------------|--------|--------------|
@@ -10,8 +8,7 @@ en `event_eventgroup`:
 | 2 | Acciones colectivas | Protestas, bloqueos, marchas, asambleas contra el proyecto |
 | 3 | Mecanismos legales | Normas, recursos, procesos judiciales (despojo o defensa) |
 
-Los mecanismos legales (grupo 3) se subdividen por propósito en
-`event_event.purpose_id`:
+Los mecanismos legales (grupo 3) se subdividen por propósito en `event_event.purpose_id`:
 
 | `event_purpose.id` | Nombre |
 |--------------------|--------|
@@ -38,8 +35,7 @@ Los mecanismos legales (grupo 3) se subdividen por propósito en
 
 ### `event_involved`
 
-Relación directa entre **participante** y **evento**: quiénes
-intervinieron en el evento y en qué rol.
+Relación directa entre **participante** y **evento**: quiénes intervinieron en el evento y en qué rol.
 
 | Columna | Tipo | Descripción |
 |---------|------|-------------|
@@ -56,13 +52,9 @@ intervinieron en el evento y en qué rol.
 ### Grupo → tipo (dos niveles)
 
 - `event_eventgroup`: los tres grupos mayores descritos arriba.
-- `event_eventtype`: tipos concretos dentro de cada grupo
-  (ej. "amenaza de muerte" en violencias, "bloqueo de carretera" en
-  acciones colectivas, "amparo" en defensa legal).
+- `event_eventtype`: tipos concretos dentro de cada grupo (ej. "amenaza de muerte" en violencias, "bloqueo de carretera" en acciones colectivas, "amparo" en defensa legal).
   - FK `event_group_id` → `event_eventgroup.id`.
-  - Campos útiles: `has_displacement` (bool, si el tipo puede
-    generar desplazamiento), `purpose_defense`, `purpose_spoliation`
-    (textos descriptivos cuando aplica).
+  - Campos útiles: `has_displacement` (bool, si el tipo puede generar desplazamiento), `purpose_defense`, `purpose_spoliation` (textos descriptivos cuando aplica).
 
 ### Propósito (solo grupo 3)
 
@@ -70,14 +62,11 @@ intervinieron en el evento y en qué rol.
 
 ### Rol del involucrado
 
-- `event_involvedrole`: catálogo plano. Cada involucrado puede tener
-  un rol (víctima directa, promovente, beneficiario, etc.).
+- `event_involvedrole`: catálogo plano. Cada involucrado puede tener un rol (víctima directa, promovente, beneficiario, etc.).
 
 ## Ubicación del evento
 
-El evento no tiene ubicación propia: se hereda la del proyecto,
-siguiendo `event_event → source_mention → project_project →
-space_time_location`. Ver `space_time.md` para el patrón completo.
+El evento no tiene ubicación propia: se hereda la del proyecto, siguiendo `event_event → source_mention → project_project → space_time_location`. Ver `space_time.md` para el patrón completo.
 
 ## Ejemplos
 
@@ -130,15 +119,7 @@ LEFT JOIN event_involvedrole r ON r.id = i.involved_role_id
 
 ## Trampas frecuentes
 
-- Cuando la usuaria dice "violencias", "acciones colectivas" o
-  "mecanismos legales" se refiere a un **grupo** de evento
-  (`event_eventgroup`), no a un tipo específico. Filtrar con
-  `et.event_group_id = N`.
-- En mecanismos legales (grupo 3), no olvidar `purpose_id` si la
-  pregunta distingue despojo y defensa.
-- `ev.date` puede ser `NULL` si la nota no precisa fecha. Para series
-  de tiempo, considerar usar `source_note.date` como alternativa.
-- **Directo vs indirecto** al cruzar con actores: `event_involved`
-  es la participación estricta; `source_mention` da co-ocurrencia
-  (actor mencionado en la misma nota que el evento, sin necesidad
-  de que haya participado).
+- Cuando la usuaria dice "violencias", "acciones colectivas" o "mecanismos legales" se refiere a un **grupo** de evento (`event_eventgroup`), no a un tipo específico. Filtrar con `et.event_group_id = N`.
+- En mecanismos legales (grupo 3), no olvidar `purpose_id` si la pregunta distingue despojo y defensa.
+- `ev.date` puede ser `NULL` si la nota no precisa fecha. Para series de tiempo, considerar usar `source_note.date` como alternativa.
+- **Directo vs indirecto** al cruzar con actores: `event_involved` es la participación estricta; `source_mention` da co-ocurrencia (actor mencionado en la misma nota que el evento, sin necesidad de que haya participado).

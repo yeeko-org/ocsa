@@ -1,14 +1,10 @@
 # Catálogos transversales
 
-Catálogos usados por varias entidades del sistema: sectores, tipos de
-participación, pertenencias, países, grupos indígenas e intereses. La
-mayoría tiene `status_validation` (FK por nombre a
-`work_flux_statuscontrol`); **por defecto no se filtra** al consultar.
+Catálogos usados por varias entidades del sistema: sectores, tipos de participación, pertenencias, países, grupos indígenas e intereses. La mayoría tiene `status_validation` (FK por nombre a `work_flux_statuscontrol`); **por defecto no se filtra** al consultar.
 
 ## Sectores de actores (dos niveles)
 
-Un actor pertenece a un **sector** (`classify_sector`), y cada sector
-vive dentro de un **grupo de sectores** (`classify_sectorgroup`).
+Un actor pertenece a un **sector** (`classify_sector`), y cada sector vive dentro de un **grupo de sectores** (`classify_sectorgroup`).
 
 ### `classify_sectorgroup`
 
@@ -21,8 +17,7 @@ vive dentro de un **grupo de sectores** (`classify_sectorgroup`).
 | `capital_type` | text |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` |
 
-Ejemplos: "Institución federal", "Empresa privada", "Ciudadanía
-organizada".
+Ejemplos: "Institución federal", "Empresa privada", "Ciudadanía organizada".
 
 ### `classify_sector`
 
@@ -33,14 +28,11 @@ organizada".
 | `sector_group_id` | integer → `classify_sectorgroup.id` |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` |
 
-Ejemplo: sector "Secretaría de la Defensa" dentro del grupo
-"Institución federal".
+Ejemplo: sector "Secretaría de la Defensa" dentro del grupo "Institución federal".
 
 ## Tipos de participación y posición (dos niveles)
 
-Cada participante tiene uno o varios **tipos de participación**, y de
-cada tipo se deriva su **posición** respecto al proyecto (a favor, en
-contra, neutral, etcétera).
+Cada participante tiene uno o varios **tipos de participación**, y de cada tipo se deriva su **posición** respecto al proyecto (a favor, en contra, neutral, etcétera).
 
 ### `classify_participantgroup`
 
@@ -63,19 +55,13 @@ Agrupa tipos afines.
 | `required_interests` | bool | Si exige registrar el interés del participante |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` | |
 
-La **posición** del participante se lee de `position` del tipo. Un
-participante puede tener varios tipos en
-`actor_participant_participant_types`, por lo que la posición se
-evalúa por cada tipo, no al nivel del actor.
+La **posición** del participante se lee de `position` del tipo. Un participante puede tener varios tipos en `actor_participant_participant_types`, por lo que la posición se evalúa por cada tipo, no al nivel del actor.
 
 ## Pertenencias / vulnerabilidades
 
 ### `classify_belong`
 
-Catálogo plano, cerrado. Etiquetas que marcan condición del actor
-(afectado, habitante, indígena, campesino, líder, trabajador, urbano,
-organización de mujeres, participación sobresaliente de mujeres, tiene
-protección).
+Catálogo plano, cerrado. Etiquetas que marcan condición del actor (afectado, habitante, indígena, campesino, líder, trabajador, urbano, organización de mujeres, participación sobresaliente de mujeres, tiene protección).
 
 | Columna | Tipo |
 |---------|------|
@@ -104,9 +90,7 @@ Un actor referencia uno mediante `actor_actor.indigenous_group_id`.
 
 ### `classify_country`
 
-Catálogo plano. Usado en dos contextos: países de origen del actor
-(M2M `actor_actor_countries`) y país destino en desplazamiento
-internacional (`df_displacement.destination_country_id`).
+Catálogo plano. Usado en dos contextos: países de origen del actor (M2M `actor_actor_countries`) y país destino en desplazamiento internacional (`df_displacement.destination_country_id`).
 
 | Columna | Tipo |
 |---------|------|
@@ -116,8 +100,7 @@ internacional (`df_displacement.destination_country_id`).
 
 ## Intereses (tres niveles)
 
-Sistema jerárquico para describir la motivación de un participante en
-el proyecto: **grupo → tipo → subtipo**.
+Sistema jerárquico para describir la motivación de un participante en el proyecto: **grupo → tipo → subtipo**.
 
 ### `classify_interestgroup`
 
@@ -144,8 +127,7 @@ el proyecto: **grupo → tipo → subtipo**.
 | `interest_type_id` | integer → `classify_interesttype.id` |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` |
 
-Un `actor_interest` apunta a un subtipo (`interest_subtype_id`) y
-puede incluir texto libre en `text`.
+Un `actor_interest` apunta a un subtipo (`interest_subtype_id`) y puede incluir texto libre en `text`.
 
 ## Ejemplos
 
@@ -179,10 +161,6 @@ WHERE a.indigenous_group_id IS NOT NULL
 
 ## Trampas frecuentes
 
-- El `position` del participante se obtiene de
-  `classify_participanttype`, no de `classify_participantgroup`.
-- Un participante puede tener varios tipos a la vez. Para "actores
-  que se oponen", basta con que uno de sus tipos tenga
-  `position = 'oppose'`.
-- Los catálogos de `classify` tienen `status_validation`, pero por
-  defecto no se filtran (ver `esquema_bd.md`).
+- El `position` del participante se obtiene de `classify_participanttype`, no de `classify_participantgroup`.
+- Un participante puede tener varios tipos a la vez. Para "actores que se oponen", basta con que uno de sus tipos tenga `position = 'oppose'`.
+- Los catálogos de `classify` tienen `status_validation`, pero por defecto no se filtran (ver `esquema_bd.md`).

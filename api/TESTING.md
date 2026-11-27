@@ -91,7 +91,7 @@ DATABASE_SCHEMA= python manage.py test project --noinput
 
 Setup compartido: `work_flux/test_helpers.py::make_status(name, group, **kw)` crea el `StatusControl` sembrando antes su `StatusGroup` (el FK lo exige desde la 0008) y limpia el caché por proceso de `api.permissions.status_fields()` cuando el grupo es nuevo.
 
-El `DATABASE_SCHEMA=` de los comandos es obligatorio en local: el `.env` apunta al schema `ocsa`, que no existe en la base de test recién creada, y sin vaciarlo la corrida muere en `MigrationSchemaMissing`.
+El `DATABASE_SCHEMA=` de los comandos es obligatorio en local: el `.env` apunta al schema `ocsa`, que no existe en la base de test recién creada, y sin vaciarlo la corrida muere en `MigrationSchemaMissing`. Ese prefijo es exclusivo de `test`: nunca con `migrate`, `shell` ni otro comando de management, porque escribirían en el schema `public`.
 
 ## Diagnósticos disponibles
 
@@ -237,19 +237,11 @@ python manage.py recover_single_sections --limit-records 1 --user <email>
 python manage.py reclassify_capped_articles --limit 20 --only-first
 ```
 
-Ambos son idempotentes: re-correrlos no duplica artículos ni vuelve a
-pagar lo ya hecho. `--phase scrape` y `--limit`/`--limit-records` son lo
-que sustituye al dry-run, porque el repo no usa transacciones.
+Ambos son idempotentes: re-correrlos no duplica artículos ni vuelve a pagar lo ya hecho. `--phase scrape` y `--limit`/`--limit-records` son lo que sustituye al dry-run, porque el repo no usa transacciones.
 
-Se verifican con los dos diagnósticos de arriba: `diagnose_scraping_gaps`
-debe dejar de marcar «Editorial» y «El Correo Ilustrado» como «SIEMPRE 0
-artículos» en los días procesados, y `capped_political_opinion` debe
-bajar su conteo. Conviene guardar la salida de ambos **antes** de correr:
-escribir el JSON `data` borra la evidencia del bug original.
+Se verifican con los dos diagnósticos de arriba: `diagnose_scraping_gaps` debe dejar de marcar «Editorial» y «El Correo Ilustrado» como «SIEMPRE 0 artículos» en los días procesados, y `capped_political_opinion` debe bajar su conteo. Conviene guardar la salida de ambos **antes** de correr: escribir el JSON `data` borra la evidencia del bug original.
 
-`reclassify_capped_articles` sobrescribe `criteria` y `certainty_degree`
-sin guardar el valor previo; el movimiento solo queda en el reporte de
-stdout, así que conviene redirigirlo a un archivo.
+`reclassify_capped_articles` sobrescribe `criteria` y `certainty_degree` sin guardar el valor previo; el movimiento solo queda en el reporte de stdout, así que conviene redirigirlo a un archivo.
 
 ### Universos de adjuntos por regenerar (task-42)
 

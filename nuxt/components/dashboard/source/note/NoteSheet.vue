@@ -26,10 +26,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   collection_data: Object,
 })
 // const full_main = defineModel({type: Object, required: true})

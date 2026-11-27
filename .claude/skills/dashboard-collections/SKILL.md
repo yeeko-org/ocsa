@@ -47,7 +47,7 @@ Del backend (`api/ps_schema/registry.py::_base_collection_dict`): `app_label`, `
 | `collection_filters` | la lista de filtros ensamblada y ordenada (§4) | `cats.js:53-108` |
 | `available_sorts` | opciones del select «Ordenar por» | `cats.js:43-52, 95-113` |
 
-`cat_params` se aplana al nivel superior, pero **las claves propias de la colección ganan**: `obj[coll.snake_name] = {...coll.cat_params || {}, ...coll}` (`cats.js:117`). Por eso `CollectionDisplay` lee `cat_params.init_display` por la ruta anidada (`CollectionDisplay.vue:181,185`), no por la aplanada.
+`cat_params` se aplana al nivel superior, pero **las claves propias de la colección ganan**: `obj[coll.snake_name] = {...coll.cat_params || {}, ...coll}` (`cats.js:117`). Por eso `CollectionDisplay` lee `cat_params.init_display` por la ruta anidada (`CollectionDisplay.vue:169,173`), no por la aplanada.
 
 ## 2. La convención de autocarga (el núcleo)
 
@@ -61,8 +61,8 @@ Ejemplo real: `space_time` / `location` / `Location` → `~/components/dashboard
 
 | Sufijo | Se resuelve en | Fallback | Rol |
 |---|---|---|---|
-| `Header` | `PanelList.vue:30,33-41` | `HeaderGeneric.vue` | fila colapsada del panel de expansión |
-| `Sheet` | `PanelList.vue:31,43-52`; `DialogEdit.vue`, el `import()` de `sheet_name` (solo si `show_sheet`) | `SheetCommon.vue` | detalle expandido de solo lectura + colecciones hijas (§5) |
+| `Header` | `PanelList.vue:25,28-36` | `HeaderGeneric.vue` | fila colapsada del panel de expansión |
+| `Sheet` | `PanelList.vue:26,38-47`; `DialogEdit.vue`, el `import()` de `sheet_name` (solo si `show_sheet`) | `SheetCommon.vue` | detalle expandido de solo lectura + colecciones hijas (§5) |
 | `Edit` | `PanelCommon.vue:25-33`; `DialogEdit.vue`, el `import()` de `edit_name` | `EditGeneric.vue` | campos del formulario, montados en el slot `#edit` de `EditCommon` |
 | `EditSimple` | `PanelCommon.vue:36-44` | *(ninguno: queda vacío)* | editor inline completo que **reemplaza** a `EditCommon` |
 | `Card` | `CardComponent.vue:20-30` | `CardGeneric.vue` | tarjeta compacta de un objeto |
@@ -84,8 +84,8 @@ En `PanelCommon.vue:176-200`:
 
 | Componente | Props que entran | Eventos que el padre escucha |
 |---|---|---|
-| `Header` | `main` (la fila de la lista), `collection_data`, `show_details`, `parent`, `is_simple` | `@open-panel` → abre el panel (`PanelList.vue:111-119`) |
-| `Sheet` | `full_main` (el detalle ya traído), `show_details`, `collection_data` | ninguno (`PanelList.vue:125-130`, `DialogEdit.vue`, bloque `show_sheet && sheet_component`) |
+| `Header` | `main` (la fila de la lista), `collection_data`, `parent`, `is_simple` | `@open-panel` → abre el panel (`PanelList.vue:97-104`) |
+| `Sheet` | `full_main` (el detalle ya traído), `collection_data` | ninguno (`PanelList.vue:110-114`, `DialogEdit.vue`, bloque `show_sheet && sheet_component`) |
 | `Edit` | `v-model` (= `full_main`), `is_edit` | `@itemSaved` en `PanelCommon`; ninguno en `DialogEdit` |
 | `EditSimple` | `v-model` únicamente | ninguno |
 | `Card` | `full_main`, `title`, `note_id` | ninguno (`CardComponent.vue:34-41`) |
@@ -104,9 +104,9 @@ CollectionDisplay.vue        filtros, búsqueda (debounce 800 ms), orden, pagina
                                 resuelve {Model}Edit y {Model}EditSimple
 ```
 
-- `CollectionDisplay.vue` es la puerta de entrada y quien llama a `fetchElements`. Sus refs de estado (`results`, `final_filters`, `loading_fetch`, `total_count`, `q_value`) son **locales** al componente, lo cual permite anidar varios `CollectionDisplay` (§5). `composables/fetch.js` exporta refs equivalentes a nivel de módulo, pero está prácticamente muerto: lo único que alguien le importa hoy es `show_details` (`ProjectSheet.vue:10`). No lo uses para estado nuevo.
+- `CollectionDisplay.vue` es la puerta de entrada y quien llama a `fetchElements`. Sus refs de estado (`results`, `final_filters`, `loading_fetch`, `total_count`, `q_value`) son **locales** al componente, lo cual permite anidar varios `CollectionDisplay` (§5).
 - `PanelCommon.openMain()` trae el objeto completo con `getElement(collection_data, id)` solo cuando se abre la fila: el endpoint de lista devuelve filas ligeras y el de detalle el objeto completo. Excepción: en `level === 'category_group'` no hay fetch, se usa la fila tal cual (`PanelCommon.vue:53-59`).
-- La búsqueda (`q_value`) va con debounce de 800 ms; los cambios de `final_filters` disparan el refetch de inmediato por watcher profundo (`CollectionDisplay.vue:92-112`).
+- La búsqueda (`q_value`) va con debounce de 800 ms; los cambios de `final_filters` disparan el refetch de inmediato por watcher profundo (`CollectionDisplay.vue:90-110`).
 
 ## 4. Barra de filtros automática
 
@@ -126,7 +126,7 @@ Los filtros del tope de cada lista se ensamblan en `cats.js` dentro de `collecti
 
 `StatusDetail` y `StatusChip` aceptan en `collection` el grupo enriquecido o un string en cualquiera de los dos vocabularios (`location` / `status_location`); los resuelve `composables/useStatusGroup.js`, que también exporta `statusPolicy`, la única definición de la escalera de permisos del front: superusuario, staff y editor pleno saltan `open_editor`; `is_legacy` solo lo asigna el superusuario; `open_selectable` limita a quien no es editor pleno. En Location el servidor es más estricto (exige `is_admin`) — asimetría anotada en docs `task-25`.
 
-Los chips de arriba controlan qué filtros están visibles (`visible_filters`); con 3 filtros o menos, `simplified_filters` colapsa la fila de chips y pone los widgets junto al buscador (`CollectionDisplay.vue:76, 221-224`). Todos los widgets escriben en el mismo ref `final_filters`.
+Los chips de arriba controlan qué filtros están visibles (`visible_filters`); con 3 filtros o menos, `simplified_filters` colapsa la fila de chips y pone los widgets junto al buscador (`CollectionDisplay.vue:74, 208-211`). Todos los widgets escriben en el mismo ref `final_filters`.
 
 ## 5. Colecciones hijas (objetos relacionados)
 

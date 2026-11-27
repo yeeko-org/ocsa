@@ -1,10 +1,6 @@
 # Notas, menciones y fuentes
 
-La unidad básica del sistema es la **nota periodística**
-(`source_note`). Una nota puede hablar de uno o varios proyectos: por
-cada proyecto mencionado en la nota se crea una fila en
-`source_mention`. Esa mención es el hub al que cuelgan actores,
-eventos y afectaciones.
+La unidad básica del sistema es la **nota periodística** (`source_note`). Una nota puede hablar de uno o varios proyectos: por cada proyecto mencionado en la nota se crea una fila en `source_mention`. Esa mención es el hub al que cuelgan actores, eventos y afectaciones.
 
 ## Tablas
 
@@ -40,8 +36,7 @@ Nota × proyecto. Una fila por cada proyecto mencionado en una nota.
 | `note_id` | integer → `source_note.id` |
 | `project_id` | integer → `project_project.id` |
 
-Todos los eventos, afectaciones y participantes cuelgan de una
-mención vía `mention_id`.
+Todos los eventos, afectaciones y participantes cuelgan de una mención vía `mention_id`.
 
 ### `source_source`
 
@@ -59,9 +54,7 @@ Ejemplos: La Jornada, Reforma, Proceso.
 
 ### `source_statushistory`
 
-Historial de cambios de estatus del proyecto, registrados por
-mención. Útil para series de tiempo de cómo ha evolucionado el
-proyecto según lo narrado.
+Historial de cambios de estatus del proyecto, registrados por mención. Útil para series de tiempo de cómo ha evolucionado el proyecto según lo narrado.
 
 | Columna | Tipo |
 |---------|------|
@@ -83,10 +76,7 @@ Archivos adjuntos a la nota (PDFs, capturas).
 
 ### `source_article`
 
-Artículo crudo extraído por raspado. Para efectos de consulta se usa
-solo como complemento de la nota: una nota tiene en la práctica un
-único artículo asociado (la tabla permite varios, pero no suele
-darse).
+Artículo crudo extraído por raspado. Para efectos de consulta se usa solo como complemento de la nota: una nota tiene en la práctica un único artículo asociado (la tabla permite varios, pero no suele darse).
 
 | Columna | Tipo | Descripción |
 |---------|------|-------------|
@@ -96,9 +86,7 @@ darse).
 | `paragraphs` | jsonb | Párrafos curados en JSON |
 | `images` | jsonb | Imágenes curadas en JSON |
 
-El resto de campos del artículo (criterios de scoring, scraping,
-estatus de revisión) es procedimental y no interesa para el análisis
-de conflictos.
+El resto de campos del artículo (criterios de scoring, scraping, estatus de revisión) es procedimental y no interesa para el análisis de conflictos.
 
 ## Ejemplos
 
@@ -147,15 +135,7 @@ ORDER BY sh.date
 
 ## Trampas frecuentes
 
-- Una nota puede tener **varias** menciones (una por proyecto). Para
-  contar notas únicas al cruzar con otras tablas, usar
-  `COUNT(DISTINCT n.id)`.
-- `status_register_id` de la nota es el que se usa para filtrar
-  "notas validadas/públicas" (ver `esquema_bd.md`).
-- `source_note.date` puede diferir de `event_event.date`. La fecha de
-  la nota es cuándo se publicó el reporte; la del evento es cuándo
-  ocurrió el hecho.
-- `source_article.note_id` es nullable y en la práctica hay artículos
-  descartados (no convertidos en notas). Para el análisis, usar
-  `INNER JOIN` si solo quieres artículos con nota, o `LEFT JOIN` si
-  quieres todos.
+- Una nota puede tener **varias** menciones (una por proyecto). Para contar notas únicas al cruzar con otras tablas, usar `COUNT(DISTINCT n.id)`.
+- `status_register_id` de la nota es el que se usa para filtrar "notas validadas/públicas" (ver `esquema_bd.md`).
+- `source_note.date` puede diferir de `event_event.date`. La fecha de la nota es cuándo se publicó el reporte; la del evento es cuándo ocurrió el hecho.
+- `source_article.note_id` es nullable y en la práctica hay artículos descartados (no convertidos en notas). Para el análisis, usar `INNER JOIN` si solo quieres artículos con nota, o `LEFT JOIN` si quieres todos.

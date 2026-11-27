@@ -18,10 +18,8 @@ Registro de un cambio en la etapa del proyecto tal como se menciona en una nota.
 
 **`ExtractivismType`** (CatalogGroup) — categoría amplia de industria: `agro`, `mineria`, `hidricos`, `energia`, `urbano`, `infra`.
 
-**`MegaprojectType`** (CatalogType → ExtractivismType) — tipo concreto de proyecto (ej. "Presa hidroeléctrica", "Mina de plata", "Parque eólico").
-Un tipo puede cruzar varias categorías extractivas (M2M).
+**`MegaprojectType`** (CatalogType → ExtractivismType) — tipo concreto de proyecto (ej. "Presa hidroeléctrica", "Mina de plata", "Parque eólico"). Un tipo puede cruzar varias categorías extractivas (M2M).
 
-**`StatusProject`** (CatalogType) — etapas del ciclo de vida. 
-Valores habituales: `planeación` · `construcción` · `activo` · `ampliación` · `suspensión` · `cancelado` · `clausurado`.
+**`StatusProject`** (CatalogType) — etapas del ciclo de vida. Valores habituales: `planeación` · `construcción` · `activo` · `ampliación` · `suspensión` · `cancelado` · `clausurado`.
 
 > **Nota sobre el estatus:** El estatus actual del proyecto (`Project.status_project`) referencia este catálogo y se actualiza editorialmente; por otro lado, el historial (`StatusHistory.status_project`) refleja exclusivamente lo que indica cada nota en el tiempo.

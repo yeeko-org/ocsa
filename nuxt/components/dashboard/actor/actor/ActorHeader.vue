@@ -14,11 +14,6 @@ const { cats } = storeToRefs(mainStore)
 const props = defineProps({
   main: Object,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    required: false,
-    default: true,
-  },
   is_simple: Boolean,
 })
 
@@ -84,7 +79,6 @@ const participants = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
   >
     <template #icon>

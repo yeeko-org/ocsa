@@ -1,8 +1,6 @@
 # Megaproyectos y conflictos
 
-Un **proyecto** es una obra física concreta (mina, presa, parque
-eólico, gasoducto, urbanización, etcétera). Un **conflicto** es una
-agrupación temática que junta varios proyectos relacionados.
+Un **proyecto** es una obra física concreta (mina, presa, parque eólico, gasoducto, urbanización, etcétera). Un **conflicto** es una agrupación temática que junta varios proyectos relacionados.
 
 ## Tablas
 
@@ -24,10 +22,8 @@ agrupación temática que junta varios proyectos relacionados.
 
 **M2M salientes:**
 
-- `project_project_editors` (`project_id`, `user_id`): editores
-  asignados.
-- `project_project_others_parents` (`from_project_id`, `to_project_id`):
-  proyectos padres adicionales.
+- `project_project_editors` (`project_id`, `user_id`): editores asignados.
+- `project_project_others_parents` (`from_project_id`, `to_project_id`): proyectos padres adicionales.
 
 ### `project_conflict`
 
@@ -55,22 +51,14 @@ Archivos asociados al proyecto (PDFs, imágenes).
 
 ### Tipo de extractivismo → tipo de megaproyecto (dos niveles)
 
-- `project_extractivismtype`: 6 valores fijos.
-  `agro`, `mineria`, `hidricos`, `energia`, `urbano`, `infra`.
-- `project_megaprojecttype`: tipos concretos de megaproyecto
-  (mina a cielo abierto, presa hidroeléctrica, parque eólico, etc.).
-- Relación muchos a muchos mediante
-  `project_megaprojecttype_extractivism_types` (columnas
-  `megaprojecttype_id`, `extractivismtype_id`): un tipo de
-  megaproyecto puede mapear a varios extractivismos.
+- `project_extractivismtype`: 6 valores fijos. `agro`, `mineria`, `hidricos`, `energia`, `urbano`, `infra`.
+- `project_megaprojecttype`: tipos concretos de megaproyecto (mina a cielo abierto, presa hidroeléctrica, parque eólico, etc.).
+- Relación muchos a muchos mediante `project_megaprojecttype_extractivism_types` (columnas `megaprojecttype_id`, `extractivismtype_id`): un tipo de megaproyecto puede mapear a varios extractivismos.
 
 ### Etapa del proyecto
 
-- `project_statusproject`: catálogo plano. Valores típicos:
-  `planeación`, `construcción`, `activo`, `ampliación`, `suspensión`,
-  `cancelado`, `clausurado`.
-- Nota: `project_statusproject` usa `name` (texto) como PK; por eso
-  el JOIN es `... ON p.status_project_id = sp.name`.
+- `project_statusproject`: catálogo plano. Valores típicos: `planeación`, `construcción`, `activo`, `ampliación`, `suspensión`, `cancelado`, `clausurado`.
+- Nota: `project_statusproject` usa `name` (texto) como PK; por eso el JOIN es `... ON p.status_project_id = sp.name`.
 
 ## Ejemplo: proyectos activos por tipo de extractivismo
 
@@ -91,19 +79,10 @@ ORDER BY n_proyectos DESC
 
 ## Ubicación del proyecto
 
-Un proyecto puede tener varias ubicaciones registradas en
-`space_time_location` (con `project_id` como FK). La ubicación
-"principal" es la de mayor `priority` de su `status_location`. Ver
-`space_time.md` para el patrón completo con `Subquery` /
-`DISTINCT ON`.
+Un proyecto puede tener varias ubicaciones registradas en `space_time_location` (con `project_id` como FK). La ubicación "principal" es la de mayor `priority` de su `status_location`. Ver `space_time.md` para el patrón completo con `Subquery` / `DISTINCT ON`.
 
 ## Trampas frecuentes
 
-- Un proyecto puede ser **agrupador** (`is_grouper = TRUE`) y no
-  corresponder a una obra concreta, sino a un paraguas. Filtrarlos o
-  considerarlos según el análisis.
-- `conflict_id` puede ser `NULL`. No todos los proyectos están
-  incluidos en un conflicto temático.
-- El campo `status_validation` del proyecto se aplica para filtrar
-  "proyectos validados/públicos". Ver `esquema_bd.md` §"Filtro solo
-  validados/públicos".
+- Un proyecto puede ser **agrupador** (`is_grouper = TRUE`) y no corresponder a una obra concreta, sino a un paraguas. Filtrarlos o considerarlos según el análisis.
+- `conflict_id` puede ser `NULL`. No todos los proyectos están incluidos en un conflicto temático.
+- El campo `status_validation` del proyecto se aplica para filtrar "proyectos validados/públicos". Ver `esquema_bd.md` §"Filtro solo validados/públicos".

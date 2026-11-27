@@ -1,0 +1,17 @@
+{"coll": "note", "status": 200, "ms": [326, 320, 355], "median_ms": 326, "bytes": 161608, "rows": 40, "total": 5554}
+{"coll": "article", "status": 200, "ms": [234, 129, 130], "median_ms": 130, "bytes": 177472, "rows": 40, "total": 158565}
+{"coll": "project", "status": 200, "ms": [574, 713, 472], "median_ms": 574, "bytes": 258621, "rows": 40, "total": 1504}
+{"coll": "conflict", "status": 200, "ms": [124, 90, 80], "median_ms": 90, "bytes": 32197, "rows": 40, "total": 737}
+{"coll": "actor", "status": 200, "ms": [957, 911, 890], "median_ms": 911, "bytes": 217985, "rows": 40, "total": 8845}
+{"coll": "event", "status": 200, "ms": [98, 109, 92], "median_ms": 98, "bytes": 65752, "rows": 40, "total": 9176}
+{"coll": "impact", "status": 200, "ms": [10, 14, 10], "median_ms": 10, "bytes": 5541, "rows": 40, "total": 7256}
+{"coll": "location", "status": 200, "ms": [56, 72, 58], "median_ms": 58, "bytes": 57288, "rows": 40, "total": 1301}
+{"coll": "displacement", "status": 200, "ms": [12, 11, 11], "median_ms": 11, "bytes": 11538, "rows": 40, "total": 73}
+{"coll": "status_history", "status": 200, "ms": [51, 51, 67], "median_ms": 51, "bytes": 18743, "rows": 40, "total": 3599}
+{"coll": "participant", "status": 200, "ms": [188, 244, 252], "median_ms": 244, "bytes": 45189, "rows": 40, "total": 20335}
+{"coll": "interest", "status": 200, "ms": [11, 10, 10], "median_ms": 10, "bytes": 4944, "rows": 40, "total": 11919}
+{"coll": "involved", "status": 200, "ms": [10, 10, 10], "median_ms": 10, "bytes": 4674, "rows": 40, "total": 15244}
+{"coll": "mention", "status": 200, "ms": [86, 213, 88], "median_ms": 88, "bytes": 469247, "rows": 6534, "total": "unpaginated"}
+{"coll": "note_file", "status": 404, "ms": [7, 6, 6], "median_ms": 6, "bytes": 74007, "rows": null, "total": null}
+{"coll": "project_file", "status": 404, "ms": [6, 6, 6], "median_ms": 6, "bytes": 74016, "rows": null, "total": null}
+{"coll": "scraped_record", "status": 200, "ms": [930, 949, 985], "median_ms": 949, "bytes": 91122, "rows": 40, "total": 151}

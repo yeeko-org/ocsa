@@ -13,10 +13,6 @@ import EventGroupsChip from "~/components/dashboard/event/EventGroupsChip.vue";
 const props = defineProps({
   main: Object,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   is_simple: Boolean,
 })
 const project = computed(() => {
@@ -32,7 +28,6 @@ const mention_counts = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
     :height="70"
     min_width_status="210"

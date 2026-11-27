@@ -9,11 +9,6 @@ import ActorCard from "~/components/dashboard/actor/actor/ActorCard.vue";
 const props = defineProps({
   main: Object,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    required: false,
-    default: true,
-  },
   is_simple: Boolean,
 })
 
@@ -22,7 +17,6 @@ const props = defineProps({
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
     :width="200"
   >

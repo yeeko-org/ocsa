@@ -1,48 +1,48 @@
-# `task/` — actividad de los capturistas y horas trabajadas
+# `task/` — data-entry staff activity and hours worked
 
-Mide cuánto trabaja cada usuario en la plataforma sin que nadie registre una jornada: la app guarda huellas de actividad (clics en el dashboard, bloques de scrapeo, tareas fuera de la plataforma) y de ahí deriva *grupos de gasto* (`spend_groups`), intervalos continuos de trabajo cuya suma son las horas del día. Alimenta la vista `dashboard/activity` del front, usada para controlar y pagar el trabajo del equipo de captura.
+Measures how much each user works on the platform without anyone logging a workday: the app stores activity traces (clicks in the dashboard, scraping blocks, tasks outside the platform) and from them derives *spend groups* (`spend_groups`), continuous work intervals whose sum is the day's hours. It feeds the front's `dashboard/activity` view, used to monitor and pay the data-entry team's work.
 
-## Modelo de datos (`models.py`)
+## Data model (`models.py`)
 
-- **`ClickHistory`** — una fila por interacción relevante con un registro: `user`, `date_start` (`auto_now_add`; es el único sello de tiempo, no hay fin), `action` (`opened` / `created` / `updated` / `mention_child`) y cuatro FK opcionales y mutuamente excluyentes que dicen sobre qué se actuó: `note`, `article`, `project`, `location`. Los clics nunca se borran: esas cuatro FK son `SET_NULL` y, al borrarse el registro, una señal `pre_delete` (`signals.py`) deja su rastro en `deleted_origin` (modelo, id, etiqueta, fecha; en ubicaciones, también su proyecto); `user` es `PROTECT`. Una migración que borre con modelos históricos no dispara la señal y debe escribir el rastro ella misma.
-- **`OfflineTask`** — trabajo declarado a mano que no deja huella en la plataforma: `date_start`, `date_end`, `activity_type` (`OFFLINE_TYPES`: reunión semanal, reunión, capacitación, otro), `name` opcional, M2M `users` (una tarea puede cubrir a varias personas) y `user_added`.
-- **`ScrapedRecord`** — tercer insumo, vive en `source/models.py:230`: cada bloque de scrapeo tiene `user`, `date_start` y `date_end` reales.
+- **`ClickHistory`** — one row per relevant interaction with a record: `user`, `date_start` (`auto_now_add`; it is the only timestamp, there is no end), `action` (`opened` / `created` / `updated` / `mention_child`) and four optional, mutually exclusive FKs that say what was acted on: `note`, `article`, `project`, `location`. Clicks are never deleted: those four FKs are `SET_NULL` and, when the record is deleted, a `pre_delete` signal (`signals.py`) leaves its trace in `deleted_origin` (model, id, label, date; for locations, also their project); `user` is `PROTECT`. A migration that deletes with historical models does not fire the signal and must write the trace itself.
+- **`OfflineTask`** — work declared by hand that leaves no trace on the platform: `date_start`, `date_end`, `activity_type` (`OFFLINE_TYPES`: reunión semanal, reunión, capacitación, otro), optional `name`, M2M `users` (one task can cover several people) and `user_added`.
+- **`ScrapedRecord`** — third input, lives in `api/source/models.py:230`: each scraping block has real `user`, `date_start` and `date_end`.
 
-Los clics no los crea el front: los escribe el servidor desde `ClickHistoryMixin` (`api/api/views/common_views.py:60`), que cada ViewSet activa declarando `click_actions`. Hoy solo `ArticleViewSet` (`opened`), `NoteViewSet` (`opened`, `updated`), `ProjectViewSet` (`opened`, `created`, `updated`) y las altas de menciones, que se atribuyen a la nota padre con la acción `mention_child`. Que la lista sea corta es intencional: cada acción extra infla las horas.
+Clicks are not created by the front: the server writes them from `ClickHistoryMixin` (`api/api/views/common_views.py:60`), which each ViewSet enables by declaring `click_actions`. Today only `ArticleViewSet` (`opened`), `NoteViewSet` (`opened`, `updated`), `ProjectViewSet` (`opened`, `created`, `updated`) and mention creations, which are attributed to the parent note with the `mention_child` action. The short list is intentional: every extra action inflates the hours.
 
-## Cómo se derivan las horas
+## How hours are derived
 
-Un clic es un instante, no un intervalo, así que el tiempo se reconstruye en dos pasos: primero se le da a cada actividad una duración *acolchonada*, luego se fusionan las que se traslapan.
+A click is an instant, not an interval, so time is rebuilt in two steps: first each activity gets a *padded* duration, then the overlapping ones are merged.
 
-**1. Acolchonamiento** (`api/api/views/task/serializers.py:19`). `ActivitySerializer` expone `real_start = date_start − pad_before` y `real_end = date_end + pad_after`, con el par `reals` (minutos) distinto por tipo de actividad:
+**1. Padding** (`api/api/views/task/serializers.py:19`). `ActivitySerializer` exposes `real_start = date_start − pad_before` and `real_end = date_end + pad_after`, with the `reals` pair (minutes) different per activity type:
 
-| Actividad | `reals` (antes, después) | `date_end` |
+| Activity | `reals` (before, after) | `date_end` |
 |---|---|---|
-| `ScrapedRecord` (`activity_type: "task"`) | 5, 10 | el real del bloque |
-| `ClickHistory` (`"click"`) | 3, 8 | inexistente → `date_start + 5 s` |
-| `OfflineTask` (`"offline"`) | 8, 12 | el declarado |
+| `ScrapedRecord` (`activity_type: "task"`) | 5, 10 | the block's real one |
+| `ClickHistory` (`"click"`) | 3, 8 | nonexistent → `date_start + 5 s` |
+| `OfflineTask` (`"offline"`) | 8, 12 | the declared one |
 
-El colchón es la hipótesis de trabajo: un clic supone 3 minutos de trabajo previo y 8 posteriores. De ahí sale la tolerancia a huecos, que no está declarada como umbral en ninguna parte sino que **emerge de la suma de los colchones vecinos**: dos clics se fusionan si distan menos de 8 + 3 = 11 minutos; entre un scrapeo y un clic la tolerancia es 10 + 3 = 13; entre dos tareas offline, 20.
+The padding is the working hypothesis: a click assumes 3 minutes of work before and 8 after. The gap tolerance comes from there; it is not declared as a threshold anywhere but **emerges from the sum of neighboring paddings**: two clicks merge if they are less than 8 + 3 = 11 minutes apart; between a scrape and a click the tolerance is 10 + 3 = 13; between two offline tasks, 20.
 
-**2. Fusión** (`activity.py`, `BuildSpendGroups`). Con las actividades ordenadas por `real_start` ascendente (`api/api/views/task/__init__.py:73`), una sola pasada: si el `real_start` de la siguiente supera el `end` del grupo abierto, cierra el grupo y abre otro; si no, extiende el `end` al máximo. Cada grupo cerrado guarda `start`, `end` y `seconds`. Salen intervalos disjuntos y la suma de sus `seconds` son las horas trabajadas.
+**2. Merge** (`activity.py`, `BuildSpendGroups`). With activities sorted by ascending `real_start` (`api/api/views/task/__init__.py:73`), a single pass: if the next one's `real_start` exceeds the open group's `end`, it closes the group and opens another; otherwise it extends `end` to the maximum. Each closed group stores `start`, `end` and `seconds`. The result is disjoint intervals, and the sum of their `seconds` is the hours worked.
 
-Consecuencias al usar estos números:
+Consequences when using these numbers:
 
-- Toda sesión aislada cuesta el colchón completo — un clic suelto vale 11 min 5 s. Con actividad dispersa la métrica sobreestima; con actividad densa converge al tiempo real.
-- `seconds` usa `timedelta.seconds` (`activity.py:13`), que descarta los días: un grupo de más de 24 h se contaría mal. Hoy no ocurre, pero es un límite, no una decisión.
-- `clean_activities` borra `real_start`/`real_end` antes de responder: el front recibe las actividades con sus tiempos originales y los grupos ya calculados, nunca los acolchonados.
-- `rebuild_spend_groups` (segunda pasada de fusión sobre los grupos ya formados) está escrita pero desactivada; con la entrada ordenada es redundante.
+- Every isolated session costs the full padding — a lone click is worth 11 min 5 s. With scattered activity the metric overestimates; with dense activity it converges to real time.
+- `seconds` uses `timedelta.seconds` (`activity.py:13`), which drops the days: a group longer than 24 h would be miscounted. It does not happen today, but it is a limitation, not a decision.
+- `clean_activities` deletes `real_start`/`real_end` before responding: the front receives the activities with their original times and the groups already computed, never the padded ones.
+- `rebuild_spend_groups` (a second merge pass over the already formed groups) is written but disabled; with sorted input it is redundant.
 
 ## Endpoints
 
-- `GET /activity/?days_ago=60&user=<id>` → `ActivityView` (`api/api/views/task/__init__.py:45`): devuelve `{activities, spend_groups}` del usuario autenticado uniendo las tres fuentes filtradas por `date_start >= now − days_ago`. El parámetro `user` solo se respeta si quien pregunta es `is_staff`.
-- `offline_task/` → `OfflineTaskViewSet`, alta y edición de tareas offline (fija `user_added` con el usuario de la petición).
-- `ClickHistoryViewSet` existe en el mismo archivo pero **no está registrado** en `api/api/urls.py`: los clics no se crean por API.
+- `GET /activity/?days_ago=60&user=<id>` → `ActivityView` (`api/api/views/task/__init__.py:45`): returns `{activities, spend_groups}` for the authenticated user, joining the three sources filtered by `date_start >= now − days_ago`. The `user` parameter is honored only if the requester `is_staff`.
+- `offline_task/` → `OfflineTaskViewSet`, creation and editing of offline tasks (sets `user_added` to the request's user).
+- `ClickHistoryViewSet` exists in the same file but **is not registered** in `api/api/urls.py`: clicks are not created through the API.
 
-## Consumo en el front
+## Front-end consumption
 
-`nuxt/components/dashboard/activity/`, montado en `pages/dashboard/activity.vue`; `activities` y `spend_groups` viven en el store principal (`store/index.js`, acción `fetchActivities`).
+`nuxt/components/dashboard/activity/`, mounted in `nuxt/pages/dashboard/activity.vue`; `activities` and `spend_groups` live in the main store (`nuxt/store/index.js`, action `fetchActivities`).
 
-- `ActivityHolder.vue` arma el calendario. El día no es el natural: cada actividad y cada grupo se asignan restando 5 horas a su inicio (`start.subtract(5, 'hours')`), así la jornada corre de 05:00 a 05:00 del día siguiente y una madrugada de trabajo cuenta para el día anterior. Las horas del día son `sum(group.seconds) / 3600` — el front no recalcula nada, solo suma lo que devolvió la API — y acumula horas por semana cerrando el domingo.
-- `ActivityViz.vue` dibuja cada día como una línea de tiempo d3 de 04:50 a 05:10 del día siguiente: los `spend_groups` como banda de fondo y las actividades en tres carriles por tipo (offline, click, task), coloreadas por subtipo (`offline_type`) o por modelo tocado (`model`).
-- `OfflineEdit.vue` es el diálogo para declarar tareas offline sobre un día del calendario.
+- `ActivityHolder.vue` builds the calendar. The day is not the calendar day: each activity and each group is assigned by subtracting 5 hours from its start (`start.subtract(5, 'hours')`), so the workday runs from 05:00 to 05:00 of the next day and a late night of work counts toward the previous day. The day's hours are `sum(group.seconds) / 3600` — the front recomputes nothing, it only sums what the API returned — and it accumulates hours per week, closing on Sunday.
+- `ActivityViz.vue` draws each day as a d3 timeline from 04:50 to 05:10 of the next day: the `spend_groups` as a background band and the activities in three lanes by type (offline, click, task), colored by subtype (`offline_type`) or by touched model (`model`).
+- `OfflineEdit.vue` is the dialog for declaring offline tasks on a calendar day.

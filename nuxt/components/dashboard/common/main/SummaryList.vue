@@ -5,10 +5,6 @@ import CardCommon from "~/components/dashboard/common/generic/CardCommon.vue";
 const props = defineProps({
   results: Array,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
 })
 const emits = defineEmits(['select-item'])
 

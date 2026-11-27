@@ -7,16 +7,14 @@ description: Create or edit CatalogSchema, CollectionSchema, and FilterGroupSche
 
 ## Architecture overview
 
-Full attribute reference lives in `api/ps_schema/schemas.py`. Registry logic in
-`api/ps_schema/registry.py`. This skill covers design decisions only.
+Full attribute reference lives in `api/ps_schema/schemas.py`. Registry logic in `api/ps_schema/registry.py`. This skill covers design decisions only.
 
 | Level | Schema | Registry | Router |
 |-------|--------|----------|--------|
 | `category_group/type/subtype` | `CatalogSchema` | `catalog_registry` | `api/api/views/catalogs/urls.py` |
 | `primary/secondary/relational` | `CollectionSchema` | `collection_registry` | `api/api/urls.py` |
 
-Still registered manually in `api/api/urls.py`: `project_location`, `*_map`,
-`collection`, `offline_task`.
+Still registered manually: `project_location`, `*_map`, `collection`, `offline_task` in `api/api/urls.py`, and `status_control` in `api/api/views/catalogs/urls.py`.
 
 ---
 
@@ -57,15 +55,11 @@ class ModelASchema(CatalogSchema):
 
 ## CollectionSchema
 
-`viewset_class` is required. `mini_viewset_class` auto-registers a
-`{snake}_mini` endpoint when a lightweight ViewSet exists for selectors.
+`viewset_class` is required. `mini_viewset_class` auto-registers a `{snake}_mini` endpoint when a lightweight ViewSet exists for selectors.
 
 `create_only_nested = True` is a design decision, not a permission: the collection is only created from its parent's sheet, never from its own panel. It ships in `iter_collection_data()` and the front hides the «Crear» button of the standalone list (`PanelsResult.vue`); nested creation under a record keeps working, and the API still accepts a POST. Use it when a record makes no sense on its own — `LocationSchema` (`api/space_time/catalog_schema.py:27`) sets it because a `Location` requires a project, and the serializer rejects the orphan with a 400.
 
-`icon` and `color` are **initial defaults only** — written to the DB on first
-`migrate_ps_schemas` run and never overwritten, so frontend changes are
-preserved. `help_text` and `description` are DB-only (no schema field); set
-them via the admin or frontend.
+`icon` and `color` are **initial defaults only** — written to the DB on first `migrate_ps_schemas` run and never overwritten, so frontend changes are preserved. `help_text` and `description` are DB-only (no schema field); set them via the admin or frontend.
 
 ```python
 from ps_schema.registry import (
@@ -150,9 +144,7 @@ ComponentFilter(
 
 ## FilterGroupSchema — multi-level filter groups
 
-Use when the group needs `category_type` + `category_subtype` (or also
-`category_group`). For groups with only `category_subtype`, use
-`filter_group_key` directly on the model's `CatalogSchema`.
+Use when the group needs `category_type` + `category_subtype` (or also `category_group`). For groups with only `category_subtype`, use `filter_group_key` directly on the model's `CatalogSchema`.
 
 ```python
 from ps_schema.registry import catalog_registry, FilterGroupSchema

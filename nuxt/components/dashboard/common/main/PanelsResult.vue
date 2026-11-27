@@ -15,10 +15,6 @@ const { mergeSimple } = mainStore
 const props = defineProps({
   results: Array,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   final_filters: Object,
   total_count: Number,
   is_mini: Boolean,
@@ -283,14 +279,12 @@ function selectItem(item) {
       v-if="is_mini"
       :results="results"
       :collection_data="collection_data"
-      :show_details="show_details"
       @select-item="selectItem"
     />
     <template v-else>
       <PanelList
         :results="results_showed"
         :collection_data="collection_data"
-        :show_details="show_details"
         :sel="sel"
         :is_simple="is_simple"
         :main_action="final_main_action"

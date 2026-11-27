@@ -7,7 +7,6 @@ import {useDashboardStore} from "~/store/dash.js";
 import LocationsToolbar from "~/components/dashboard/space_time/LocationsToolbar.vue";
 import FilesToolbar from "~/components/dashboard/capture/FilesToolbar.vue";
 import PanelsResult from "~/components/dashboard/common/main/PanelsResult.vue";
-import {show_details} from "~/composables/fetch.js";
 import CollectionDisplay from "~/components/dashboard/CollectionDisplay.vue";
 const mainStore = useMainStore()
 const dashboardStore = useDashboardStore()
@@ -19,10 +18,6 @@ const props = defineProps({
   full_main: {
     type: Object,
     required: true,
-  },
-  show_details: {
-    type: Boolean,
-    default: false,
   },
   collection_data: Object,
 })
@@ -220,7 +215,6 @@ const event_init_filters = computed(() => {
       <PanelsResult
         :results="children_projects"
         :collection_data="schemas.collections_dict['project']"
-        :show_details="show_details"
         :total_count="children_projects.length"
         in_sheet
         hide_actions
@@ -240,7 +234,6 @@ const event_init_filters = computed(() => {
       <PanelsResult
         :results="related_notes"
         :collection_data="note_collection"
-        :show_details="show_details"
         :total_count="related_notes.length"
         in_sheet
         hide_actions
@@ -278,7 +271,6 @@ const event_init_filters = computed(() => {
       <PanelsResult
         :results="related_actors"
         :collection_data="actor_collection"
-        :show_details="show_details"
         :total_count="related_actors.length"
         in_sheet
       >

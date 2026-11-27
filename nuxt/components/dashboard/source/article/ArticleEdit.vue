@@ -258,7 +258,6 @@ const label_other_reason = computed(() => {
     <PanelList
       :results="[full_main.note_full || note_full]"
       :collection_data="note_collection"
-      :show_details="true"
     />
   </v-col>
 

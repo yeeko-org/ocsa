@@ -22,19 +22,15 @@ Package manager is pnpm (`packageManager` in `package.json`; the lockfile is git
 - `store/geo.js` — geographic hierarchy (states → municipalities → localities), uses Composition API setup() pattern unlike the other Options API stores.
 
 ### Collections & Filters
-Each data domain is a "collection" (e.g. `actores`, `proyectos`, `eventos`). Catalogs have filter groups with hierarchical categories built via D3 `stratify()` in `composables/nodes.js`. `calculateNewCats()` rebuilds the tree after any catalog mutation. `composables/fetch.js` manages debounced (600 ms) list fetching with global `results`, `loading_fetch`, `final_filters` refs.
+Each data domain is a "collection" (e.g. `actores`, `proyectos`, `eventos`). Catalogs have filter groups with hierarchical categories built via D3 `stratify()` in `composables/nodes.js`. `calculateNewCats()` rebuilds the tree after any catalog mutation. Lists are fetched by `components/dashboard/CollectionDisplay.vue`, with its state (`results`, `final_filters`, `loading_fetch`) local to the component and an 800 ms debounce on search.
 
 ### Component Conventions
 - Files named `{Model}{Header|Sheet|Edit|EditSimple|Card}.vue` under `components/dashboard/{app_label}/{snake_name}/` are loaded by name convention, with the path built at runtime: **nothing imports them, and that is normal**.
 - **Warning**: a grep with zero importers on those files does NOT mean dead code. Never rename, move, delete or refactor them without reading the skill first.
 - All the detail (suffixes, resolvers, fallbacks, props, emits, filters, massive edit, CRUD contract) lives in the `dashboard-collections` skill.
 - CRUD is entirely dialog-driven: `DialogEdit`, `DialogDelete`, `DialogSearch`. The generic `EditCommon` shows a save response's `message` as the snackbar (replacing the default text) and renders a 400 carrying `detail`/`reason` as plain text.
-- Mix of Options API (older) and `<script setup>` (preferred for new code).
 
 ### Maps
 Mapbox GL (`mapbox-gl` + `@mapbox/mapbox-gl-draw`) used in `pages/mapa.vue` and `components/map/`.
 - Location editor: `composables/useLocationDraw.js` owns the map and the draw control for `components/dashboard/space_time/location/LocationMapCard.vue`; per-type `draw_mode` and `draw_icon` live in `composables/location_types.js`. Drawing only starts from the explicit "Agregar…" button, and the composable calls `map.remove()` on unmount — every leaked map holds a WebGL context.
 - Public map cache: the facets/actors index is served from Redis. `projectFacets` and `mapActors` in `store/index.js` early-return once loaded, so `rebuildMapIndex()` (staff-only "Recargar mapa" button in `layouts/dashboard.vue`, `POST map/index/rebuild/`) must null both out or the rebuilt index stays invisible until a page reload.
-
-### Content & Copyright
-- Notes carry copyrighted source text — never render `paragraphs` / article body in `components/map/` or any public-facing view. Only metadata (title, date, source) is allowed.

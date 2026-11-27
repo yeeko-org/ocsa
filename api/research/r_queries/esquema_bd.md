@@ -1,16 +1,10 @@
 # Esquema de la base de datos — OCSA
 
-Índice de referencia para generar consultas en R contra la base
-PostgreSQL del Observatorio de Conflictos Socioambientales. Usa este
-archivo como punto de partida y carga el archivo específico de
-`references/` que corresponda a tu consulta.
+Índice de referencia para generar consultas en R contra la base PostgreSQL del Observatorio de Conflictos Socioambientales. Usa este archivo como punto de partida y carga el archivo específico de `references/` que corresponda a tu consulta.
 
 ## Contexto del proyecto
 
-La base registra conflictos socioambientales en México asociados a
-megaproyectos extractivos (minas, presas, gasoductos, parques eólicos,
-etcétera), documentados a partir de notas periodísticas (La Jornada,
-Reforma, Proceso) desde 2017.
+La base registra conflictos socioambientales en México asociados a megaproyectos extractivos (minas, presas, gasoductos, parques eólicos, etcétera), documentados a partir de notas periodísticas (La Jornada, Reforma, Proceso) desde 2017.
 
 ## Cómo ejecutar queries
 
@@ -26,8 +20,7 @@ resultado <- consulta(con, sql)
 dbDisconnect(con)
 ```
 
-`consulta()` ejecuta SQL y devuelve un `tibble` (tabla de tidyverse).
-El post-procesamiento (pivots, joins, cálculos) se hace con tidyverse.
+`consulta()` ejecuta SQL y devuelve un `tibble` (tabla de tidyverse). El post-procesamiento (pivots, joins, cálculos) se hace con tidyverse.
 
 ## Mapa de entidades
 
@@ -55,9 +48,7 @@ El post-procesamiento (pivots, joins, cálculos) se hace con tidyverse.
                  space_time_location
 ```
 
-`source_mention` es el nodo central: toda nota se amarra a un proyecto
-vía una mención, y desde ahí cuelgan eventos, afectaciones, actores y
-desplazamientos.
+`source_mention` es el nodo central: toda nota se amarra a un proyecto vía una mención, y desde ahí cuelgan eventos, afectaciones, actores y desplazamientos.
 
 ## Dónde buscar cada cosa
 
@@ -76,9 +67,7 @@ desplazamientos.
 
 ### Proyecto → ubicación principal
 
-Cuando un proyecto tiene varias filas en `space_time_location`, la
-ubicación "principal" es la de mayor `priority` en su
-`status_location`.
+Cuando un proyecto tiene varias filas en `space_time_location`, la ubicación "principal" es la de mayor `priority` en su `status_location`.
 
 ```sql
 SELECT DISTINCT ON (p.id)
@@ -101,8 +90,7 @@ ORDER BY p.id, sc.priority DESC NULLS LAST
 
 ### Evento → ubicación del proyecto asociado
 
-El evento no tiene ubicación propia: se hereda la del proyecto de su
-mención.
+El evento no tiene ubicación propia: se hereda la del proyecto de su mención.
 
 ```sql
 JOIN source_mention       m  ON m.id = ev.mention_id
@@ -111,8 +99,7 @@ JOIN space_time_location  lo ON lo.project_id = m.project_id
 
 ### Afectación → ubicación
 
-Análogo a evento: la afectación no tiene ubicación propia; se hereda
-vía `source_mention.project_id`.
+Análogo a evento: la afectación no tiene ubicación propia; se hereda vía `source_mention.project_id`.
 
 ### Actor ↔ Evento: relación directa
 
@@ -126,9 +113,7 @@ LEFT JOIN event_involvedrole r ON r.id = i.involved_role_id
 
 ### Actor ↔ Evento: relación indirecta (co-ocurrencia por nota)
 
-El actor aparece mencionado en la misma nota donde se reportó el
-evento. Útil cuando interesa la coincidencia editorial, no la
-participación estricta.
+El actor aparece mencionado en la misma nota donde se reportó el evento. Útil cuando interesa la coincidencia editorial, no la participación estricta.
 
 ```sql
 FROM actor_actor a
@@ -139,8 +124,7 @@ JOIN event_event      ev  ON ev.mention_id = m.id
 
 ### Proyecto ↔ Tipo de extractivismo
 
-`project_megaprojecttype` y `project_extractivismtype` se relacionan
-muchos a muchos mediante `project_megaprojecttype_extractivism_types`.
+`project_megaprojecttype` y `project_extractivismtype` se relacionan muchos a muchos mediante `project_megaprojecttype_extractivism_types`.
 
 ```sql
 FROM project_project p
@@ -170,9 +154,7 @@ JOIN work_flux_statuscontrol sc
 WHERE sc.is_public = TRUE
 ```
 
-**Para cualquier otro modelo principal** (Event, Impact, Actor,
-Participant, Displacement): alcanzar `source_note` por la ruta más
-corta y filtrar su `status_register`.
+**Para cualquier otro modelo principal** (Event, Impact, Actor, Participant, Displacement): alcanzar `source_note` por la ruta más corta y filtrar su `status_register`.
 
 ```sql
 JOIN source_mention m ON m.id = <modelo>.mention_id
@@ -184,18 +166,12 @@ WHERE sc.is_public = TRUE
 
 Notas:
 
-- `work_flux_statuscontrol` usa el campo `name` (texto) como clave
-  primaria, no un `id` numérico. Por eso el `JOIN` se hace contra
-  `sc.name`.
-- El mismo patrón sirve para filtrar por cualquier otro atributo del
-  estatus (`priority`, `group`, etcétera).
+- `work_flux_statuscontrol` usa el campo `name` (texto) como clave primaria, no un `id` numérico. Por eso el `JOIN` se hace contra `sc.name`.
+- El mismo patrón sirve para filtrar por cualquier otro atributo del estatus (`priority`, `group`, etcétera).
 
 ## Convenciones de catálogos
 
-Muchos catálogos del sistema se organizan en jerarquías de **grupo →
-tipo → subtipo**. No todos los catálogos tienen los tres niveles: el
-mínimo es una tabla plana de valores, el intermedio agrupa tipos en
-grupos, y el máximo permite subtipos dentro de los tipos.
+Muchos catálogos del sistema se organizan en jerarquías de **grupo → tipo → subtipo**. No todos los catálogos tienen los tres niveles: el mínimo es una tabla plana de valores, el intermedio agrupa tipos en grupos, y el máximo permite subtipos dentro de los tipos.
 
 | Entidad | Grupo | Tipo | Subtipo |
 |--------|-------|------|---------|
@@ -206,17 +182,8 @@ grupos, y el máximo permite subtipos dentro de los tipos.
 | Sectores (de actores) | `classify_sectorgroup` | `classify_sector` | — |
 | Intereses | `classify_interestgroup` | `classify_interesttype` | `classify_interestsubtype` |
 
-Catálogos planos, sin jerarquía: `project_statusproject`,
-`project_conflict`, `classify_country`, `classify_indigenousgroup`,
-`classify_belong`, `event_purpose`, `event_involvedrole`,
-`df_dimension`, `df_populationsize`, `df_temporality`, `source_source`,
-`source_discardedreason`.
+Catálogos planos, sin jerarquía: `project_statusproject`, `project_conflict`, `classify_country`, `classify_indigenousgroup`, `classify_belong`, `event_purpose`, `event_involvedrole`, `df_dimension`, `df_populationsize`, `df_temporality`, `source_source`, `source_discardedreason`.
 
 ### Sobre el filtro de validación en catálogos
 
-Casi todos los catálogos tienen un campo `status_validation` (FK a
-`work_flux_statuscontrol`) que permite distinguir valores activos y
-en revisión. **Por defecto no se filtra** por este campo al consultar
-catálogos, porque suele restar datos y confundir el análisis. Está
-documentado en cada `references/<app>.md` para cuando haga falta
-aplicarlo.
+Casi todos los catálogos tienen un campo `status_validation` (FK a `work_flux_statuscontrol`) que permite distinguir valores activos y en revisión. **Por defecto no se filtra** por este campo al consultar catálogos, porque suele restar datos y confundir el análisis. Está documentado en cada `references/<app>.md` para cuando haga falta aplicarlo.

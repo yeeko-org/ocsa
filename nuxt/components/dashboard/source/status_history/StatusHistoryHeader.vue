@@ -13,17 +13,12 @@ const props = defineProps({
     required: true,
   },
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
 })
 </script>
 
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
     :width="380"
   >

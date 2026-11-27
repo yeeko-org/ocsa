@@ -5,8 +5,7 @@ description: XLSX export pattern. Use when adding, modifying, or debugging Excel
 
 # Exportaciones XLSX — yeeko_xlsx_export v2.0
 
-Paquete: `yeeko_xlsx_export`, instalado desde `git+https://github.com/yeeko-org/xlsx_django_export@main` (`api/requirements.txt`); checkout local en `~/dev/open/xlsx_django_export`.
-Exports del proyecto: `api/api/export_blocks/`.
+Paquete: `yeeko_xlsx_export`, instalado desde `git+https://github.com/yeeko-org/xlsx_django_export@main` (`api/requirements.txt`); checkout local en `~/dev/open/xlsx_django_export`. Exports del proyecto: `api/api/export_blocks/`.
 
 ---
 
@@ -71,13 +70,9 @@ class MyEntitySchema(CollectionSchema):
     xls_export_class = MyEntityExport  # auto-registra /export_xls/
 ```
 
-El registry inyecta `ExportActionMixin` al ViewSet
-automaticamente, creando el endpoint
-`GET /api/my_entity/export_xls/`. El ViewSet NO necesita heredar
-de ningun mixin de exportacion.
+El registry inyecta `ExportActionMixin` al ViewSet automaticamente, creando el endpoint `GET /api/my_entity/export_xls/`. El ViewSet NO necesita heredar de ningun mixin de exportacion.
 
-Los filtros del ViewSet (filterset_class, search_fields,
-ordering) se aplican automaticamente al export.
+Los filtros del ViewSet (filterset_class, search_fields, ordering) se aplican automaticamente al export.
 
 ### 3. Listo
 
@@ -145,8 +140,7 @@ FkColumn(
 )
 ```
 
-**No usar `source` + `operation` en XlsColumn.** Para relaciones
-M2M o reverse FK, usar `CollectColumn` (ver seccion dedicada).
+**No usar `source` + `operation` en XlsColumn.** Para relaciones M2M o reverse FK, usar `CollectColumn` (ver seccion dedicada).
 
 ### Operations
 
@@ -185,8 +179,7 @@ Definir nuevas conditions en `api/api/export_blocks/conditions.py`.
 FkColumn(relation, field, **kwargs)
 ```
 
-Hace explicito el salto de FK. Permite auto-inferir
-`select_related`.
+Hace explicito el salto de FK. Permite auto-inferir `select_related`.
 
 ```python
 # Equivalentes, pero FkColumn es mas claro:
@@ -194,9 +187,7 @@ XlsColumn("impact_type__impact_group__name")
 FkColumn("impact_type", "impact_group__name")
 ```
 
-Usar FkColumn cuando el primer segmento es una FK directa del
-modelo. Usar XlsColumn para campos propios, anotaciones o paths
-via `source`.
+Usar FkColumn cuando el primer segmento es una FK directa del modelo. Usar XlsColumn para campos propios, anotaciones o paths via `source`.
 
 ---
 
@@ -206,8 +197,7 @@ via `source`.
 CollectColumn(relation, field, **kwargs)
 ```
 
-Para relaciones donde hay **multiples objetos** al otro lado:
-M2M, reverse FK, o cadenas profundas que cruzan alguna de estas.
+Para relaciones donde hay **multiples objetos** al otro lado: M2M, reverse FK, o cadenas profundas que cruzan alguna de estas.
 
 ```python
 # M2M simple — default operation="join"
@@ -260,12 +250,9 @@ Include(block_class, through=None)
 Include(MentionBlock, through="mention")
 ```
 
-El framework hace `obj.mention` para obtener el sub-objeto y
-luego extrae las columnas del bloque desde ahi. Las keys del
-dict se prefijan automaticamente: `mention__note__id`, etc.
+El framework hace `obj.mention` para obtener el sub-objeto y luego extrae las columnas del bloque desde ahi. Las keys del dict se prefijan automaticamente: `mention__note__id`, etc.
 
-Infiere `select_related` o `prefetch_related` segun el tipo de
-relacion.
+Infiere `select_related` o `prefetch_related` segun el tipo de relacion.
 
 ### Sin `through` (campos directos)
 
@@ -273,15 +260,13 @@ relacion.
 Include(ActorBlock)
 ```
 
-Los campos del bloque se leen directamente del objeto raiz.
-Util para componer bloques reutilizables sin cambio de contexto.
+Los campos del bloque se leen directamente del objeto raiz. Util para componer bloques reutilizables sin cambio de contexto.
 
 ---
 
 ## Bloques reutilizables
 
-Un bloque es un `ModelExport` sin `export_name`, pensado para
-incluirse via `Include`:
+Un bloque es un `ModelExport` sin `export_name`, pensado para incluirse via `Include`:
 
 ```python
 class NoteBlock(ModelExport):
@@ -332,8 +317,7 @@ class MyExport(ModelExport):
 
 ### Expansion 1->N
 
-Cuando un objeto produce multiples filas (ej. Participant con
-N involvements), `extract_row` retorna `list[dict]`:
+Cuando un objeto produce multiples filas (ej. Participant con N involvements), `extract_row` retorna `list[dict]`:
 
 ```python
 def extract_row(self, obj, request):
@@ -359,10 +343,7 @@ El framework inspecciona las columnas y genera:
 - **Anchos**: segun el tipo de campo Django
 - **Extraccion**: `getattr` encadenado con manejo de None
 
-Regla de optimizacion: una vez que un path cruza una frontera
-de prefetch (reverse FK o M2M), todos los segmentos
-subsiguientes extienden el `prefetch_related` — no se puede
-volver a `select_related`.
+Regla de optimizacion: una vez que un path cruza una frontera de prefetch (reverse FK o M2M), todos los segmentos subsiguientes extienden el `prefetch_related` — no se puede volver a `select_related`.
 
 Si la inferencia no alcanza, usar `extra_prefetch`:
 
@@ -378,9 +359,7 @@ class ParticipantExport(ModelExport):
 
 ## Registro via CollectionSchema (mecanismo)
 
-Cuando `xls_export_class` esta definido en un schema, el
-`CollectionRegistry.register_routes()` crea dinamicamente una
-subclase del ViewSet que hereda de `ExportActionMixin`:
+Cuando `xls_export_class` esta definido en un schema, el `CollectionRegistry.register_routes()` crea dinamicamente una subclase del ViewSet que hereda de `ExportActionMixin`:
 
 ```python
 # El registry hace internamente:
@@ -391,9 +370,7 @@ type(
 )
 ```
 
-Esto agrega la action `export_xls` sin modificar el ViewSet
-original. Los filtros del ViewSet se aplican al queryset del
-export.
+Esto agrega la action `export_xls` sin modificar el ViewSet original. Los filtros del ViewSet se aplican al queryset del export.
 
 ---
 
@@ -408,4 +385,5 @@ export.
 | `api/api/export_blocks/location.py` | LocationBlock, ProjectLocationBlock |
 | `api/api/export_blocks/impact.py` | ImpactBlock, ImpactExport |
 | `api/api/export_blocks/participant.py` | ParticipantBlock, ParticipantExport |
+| `api/api/export_blocks/project.py` | ConflictMiniBlock, ProjectMiniBlock, ProjectExpandBlock, ProjectExport |
 | `api/api/export_blocks/project.py` | ConflictMiniBlock, ProjectMiniBlock, ProjectExpandBlock, ProjectExport |

@@ -17,10 +17,14 @@ Event types: violence against activists · collective actions · legal resources
 
 ## Commits
 
-Prefix `[api]` or `[nuxt]` when the commit touches one side only; no prefix when it is cross-cutting (root files, submodule, skills). Subject in Spanish.
+Prefix `[api]` or `[nuxt]` when the commit touches one side only; no prefix when it is cross-cutting (root files, submodule, skills).
 
-`docs/` works on the same branch name as the monorepo. Its pointer rides inside the code commit that motivated the docs change, at most once per branch — never as a stand-alone «docs: puntero» commit, except at merge with `main` if the branch left docs progress unpinned.
+The `docs/` pointer rides inside the code commit that motivated the docs change, at most once per branch — never as a stand-alone «docs: puntero» commit, except at merge with `main` if the branch left docs progress unpinned.
 
 ## Testing
 
 Unit suites on the api and nuxt sides, plus re-runnable diagnostics that hit real services and cost money. See [TESTING.md](TESTING.md) before running any.
+
+## Writing for the clients
+
+Any text addressed to the OCSA clients is written in non-technical language by default; technical detail goes only as a complement, when needed.

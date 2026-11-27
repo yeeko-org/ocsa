@@ -2,13 +2,8 @@
 
 La base maneja dos familias de tablas:
 
-- **Catálogos INEGI** (`space_time_state`, `space_time_municipality`,
-  `space_time_locality`): la división político-administrativa de
-  México.
-- **Ubicaciones registradas** (`space_time_location`): filas concretas
-  que ligan una ubicación (estado, municipio, localidad, punto
-  geográfico) con un proyecto. Eventos y afectaciones no tienen
-  ubicación propia: heredan la del proyecto de su mención.
+- **Catálogos INEGI** (`space_time_state`, `space_time_municipality`, `space_time_locality`): la división político-administrativa de México.
+- **Ubicaciones registradas** (`space_time_location`): filas concretas que ligan una ubicación (estado, municipio, localidad, punto geográfico) con un proyecto. Eventos y afectaciones no tienen ubicación propia: heredan la del proyecto de su mención.
 
 ## Catálogos INEGI
 
@@ -57,8 +52,7 @@ La base maneja dos familias de tablas:
 
 ### `space_time_location`
 
-Fila que ata un proyecto con un punto, municipio o localidad
-concreta. `project_id` es obligatorio.
+Fila que ata un proyecto con un punto, municipio o localidad concreta. `project_id` es obligatorio.
 
 | Columna | Tipo | Descripción |
 |---------|------|-------------|
@@ -77,10 +71,7 @@ concreta. `project_id` es obligatorio.
 
 ## Patrón canónico: "ubicación principal" de una entidad
 
-Cuando una entidad (proyecto, evento, afectación) tiene varias filas
-en `space_time_location`, se elige la de **mayor
-`status_location.priority`**. La `priority` vive en
-`work_flux_statuscontrol` (FK por nombre).
+Cuando una entidad (proyecto, evento, afectación) tiene varias filas en `space_time_location`, se elige la de **mayor `status_location.priority`**. La `priority` vive en `work_flux_statuscontrol` (FK por nombre).
 
 PostgreSQL permite resolverlo con `DISTINCT ON`:
 
@@ -103,8 +94,7 @@ LEFT JOIN space_time_locality     loc ON loc.id = lo.locality_id
 ORDER BY p.id, sc.priority DESC NULLS LAST
 ```
 
-Equivalente usando subconsulta (útil si se quiere anotar columnas
-sueltas sin perder otras filas de la consulta principal):
+Equivalente usando subconsulta (útil si se quiere anotar columnas sueltas sin perder otras filas de la consulta principal):
 
 ```sql
 SELECT
@@ -142,21 +132,12 @@ LEFT JOIN space_time_location lo_pr ON lo_pr.project_id = m.project_id
 LEFT JOIN space_time_state    st_pr ON st_pr.id = lo_pr.state_id
 ```
 
-(Para producción, envolver `space_time_location` con el criterio de
-`priority` del patrón canónico.)
+(Para producción, envolver `space_time_location` con el criterio de `priority` del patrón canónico.)
 
 ## Trampas frecuentes
 
-- `space_time_location` registra la ubicación de **un** proyecto por
-  fila; se filtra por `project_id`.
-- Cuando se busca "la" ubicación y hay varias, elegir por
-  `status_location.priority`. Sin ese criterio, el resultado puede
-  variar entre ejecuciones.
-- **Desplazamiento forzado no usa `space_time_location`**: sus
-  ubicaciones viven en columnas propias de `df_displacement`. Ver
-  `df.md`.
-- `state_id`, `municipality_id`, `locality_id` son **todas**
-  nullable. Una ubicación puede estar registrada solo a nivel de
-  estado (municipio y localidad en NULL), o incluir localidad sin
-  datos precisos de municipio.
+- `space_time_location` registra la ubicación de **un** proyecto por fila; se filtra por `project_id`.
+- Cuando se busca "la" ubicación y hay varias, elegir por `status_location.priority`. Sin ese criterio, el resultado puede variar entre ejecuciones.
+- **Desplazamiento forzado no usa `space_time_location`**: sus ubicaciones viven en columnas propias de `df_displacement`. Ver `df.md`.
+- `state_id`, `municipality_id`, `locality_id` son **todas** nullable. Una ubicación puede estar registrada solo a nivel de estado (municipio y localidad en NULL), o incluir localidad sin datos precisos de municipio.
 - `status_location_id` guarda el `name` (texto) del `StatusControl`.

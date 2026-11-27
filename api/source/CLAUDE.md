@@ -1,62 +1,60 @@
-## Módulo `source/` — Pipeline de notas periodísticas
+## `source/` module — news-article pipeline
 
-Gestiona la ingesta de artículos (Jornada, Reforma, Proceso) y su conversión
-en notas curadas con menciones estructuradas.
-
----
-
-## Scraping — gotchas de acceso
-
-**Cloudflare protege a La Jornada con tres controles independientes.** Hay que satisfacer los tres o el 403 es permanente:
-
-1. **Fingerprint TLS** — solo pasa `curl_cffi` con `impersonate="chrome"`; con `requests`/`urllib3` el 403 es inevitable, da igual el User-Agent.
-2. **Reputación de IP** — la IP del EC2 (datacenter AWS) recibe 403 en directo, así que `PROXY_KEY` (.env, DataImpulse, sufijo `__cr.mx` = ruta México) es indispensable en producción. Desde IP residencial estorba.
-3. **Continuidad de sesión** — Cloudflare evalúa sesiones, no peticiones: sin cookies compartidas ni `Referer` encadenado, cada URL vuelve a caer en el challenge.
-
-`ScraperSession` (`scraper/scraper_base.py`) cubre el tercero: una sesión por lote, creada en `ManagerScraper.__init__` y propagada hasta `ArticleScraper`. `get_content` la recibe como `session=`; sin ella cae a una thread-local. `warmup_url` solo aplica a fuentes servidas como sitio web. Proceso queda fuera de esta ruta: va por `get_json_content` contra PressReader.
-
-🚫 **Nunca metas backoff en los reintentos de 403.** Es un challenge que se resuelve al segundo intento dentro de la misma sesión, no un rate limit que se cure esperando. El `sleep(2**n)` anterior costaba 138 s por día y perdía 6 de 8 secciones; sano son ~3.5 s por día.
-
-Un `407 NO_USER` = credenciales del proxy caducas, no un bug de código.
-
-Diagnóstico: `python source/scraper/scraper_access_test.py [YYYY/MM/DD]`
-(modo Jornada) o `... <url> [--proxy] [--xml]` (cualquier otra fuente).
-
-**Los `mapeo` de Reforma vienen a escala corta.** Las fracciones del XML de sección se quedan ~1.9 % por debajo de la mancha real del PDF, en ambos ejes y sin traslación: la arista izquierda cae bien, la derecha y la inferior se quedan cortas. Lo corrige `MAPEO_SCALE` en `source/attachment/pdf_crop.py`. Ahí mismo: un folio puede cargar piezas visualmente disjuntas (el artículo y un recuadro ajeno), y el recorte se queda solo con la componente conexa de mayor área.
+Handles the ingestion of articles (Jornada, Reforma, Proceso) and their conversion into curated notes with structured mentions.
 
 ---
 
-## Regeneración de adjuntos — gotchas
+## Scraping — access gotchas
 
-`python manage.py regenerate_note_files --mode reforma|backfill|all [--ids] [--limit] [--dry-run]` cubre los dos universos de task-42. Se apoya en `source/attachment/generate_attachment()`, así que **exige un `Article` ligado a la nota**: sin él no hay de dónde sacar el folio ni la fecha, y la nota se salta reportando la razón (no se inventa contenido).
+**Cloudflare protects La Jornada with three independent controls.** All three must be satisfied or the 403 is permanent:
 
-**El generador no alcanza a la mayoría del universo de Reforma.** De las notas cuyo único adjunto es el autogenerado-portada, más de la mitad no tiene `Article` — son capturas manuales o notas anteriores al scraping. Esas quedan fuera del alcance del comando por diseño; una captura manual con `link` de Jornada o Reforma puede ganar su `Article` con «Traer información del enlace» (`source/note_from_link.py`), y desde ahí el comando sí la alcanza.
+1. **TLS fingerprint** — only `curl_cffi` with `impersonate="chrome"` gets through; with `requests`/`urllib3` the 403 is unavoidable, whatever the User-Agent.
+2. **IP reputation** — the EC2 IP (AWS datacenter) gets a 403 when direct, so `PROXY_KEY` (.env, DataImpulse, suffix `__cr.mx` = Mexico route) is indispensable in production. From a residential IP it gets in the way.
+3. **Session continuity** — Cloudflare evaluates sessions, not requests: without shared cookies or a chained `Referer`, every URL falls back into the challenge.
 
-**Las que sí tienen `Article` no traen `metadata["paginas"]`**: todas caen en `resolve_page_from_section()`, o sea una descarga del XML de sección por nota. Es la ruta cara y la que hay que presupuestar en la corrida masiva, no la barata.
+`ScraperSession` (`scraper/scraper_base.py`) covers the third: one session per batch, created in `ManagerScraper.__init__` and propagated down to `ArticleScraper`. `get_content` receives it as `session=`; without it, it falls back to a thread-local one. `warmup_url` only applies to sources served as a website. Proceso stays off this path: it goes through `get_json_content` against PressReader.
 
-🚫 `--mode backfill` no toca `Note.pages` (usa `replace=False`, y `update_note_pages` solo corre con `replace=True`). Una nota rellenada queda con su `pages` original —`None` incluido— aunque el adjunto sí traiga código de página.
+🚫 **Never add backoff to the 403 retries.** It is a challenge that resolves on the second attempt within the same session, not a rate limit that waiting cures. The former `sleep(2**n)` cost 138 s per day and lost 6 of 8 sections; healthy is ~3.5 s per day.
 
-**`jornada_html.trim_edges` revienta con `IndexError`** cuando el nodo solo contiene espacio en blanco: tras el `lstrip()` de la primera cadena, BeautifulSoup elimina el nodo vacío y el `find_all(string=True)` siguiente devuelve una lista vacía. Reproducible con el artículo `2025/12/15/003n1pol`.
+A `407 NO_USER` = expired proxy credentials, not a code bug.
 
-## Ciclo de vida de un artículo
+Diagnostics: `python source/scraper/scraper_access_test.py [YYYY/MM/DD]` (Jornada mode) or `... <url> [--proxy] [--xml]` (any other source).
+
+**Reforma's `mapeo` come at a short scale.** The fractions in the section XML fall ~1.9 % short of the real print area of the PDF, on both axes and without translation: the left edge lands right, the right and bottom edges fall short. `MAPEO_SCALE` in `source/attachment/pdf_crop.py` corrects it. Same place: one folio can carry visually disjoint pieces (the article and an unrelated box), and the crop keeps only the connected component with the largest area.
+
+---
+
+## Attachment regeneration — gotchas
+
+`python manage.py regenerate_note_files --mode reforma|backfill|all [--ids] [--limit] [--dry-run]` covers both universes of task-42. It relies on `source/attachment/generate_attachment()`, so **it requires an `Article` linked to the note**: without one there is nowhere to get the folio or the date from, and the note is skipped with the reason reported (no content is invented).
+
+**The generator does not reach most of the Reforma universe.** Of the notes whose only attachment is the auto-generated front page, more than half have no `Article` — they are manual captures or notes older than the scraping. Those are out of the command's reach by design; a manual capture with a Jornada or Reforma `link` can gain its `Article` with «Traer información del enlace» (`source/note_from_link.py`), and from there the command does reach it.
+
+**The ones that do have an `Article` carry no `metadata["paginas"]`**: they all fall into `resolve_page_from_section()`, i.e. one section-XML download per note. That is the expensive path, and the one to budget for in the mass run, not the cheap one.
+
+🚫 `--mode backfill` does not touch `Note.pages` (it uses `replace=False`, and `update_note_pages` only runs with `replace=True`). A backfilled note keeps its original `pages` —`None` included— even when the attachment does carry a page code.
+
+**`jornada_html.trim_edges` blows up with `IndexError`** when the node contains only whitespace: after the `lstrip()` of the first string, BeautifulSoup removes the empty node and the following `find_all(string=True)` returns an empty list. Reproducible with article `2025/12/15/003n1pol`.
+
+## Lifecycle of an article
 
 ```
-ScrapedRecord        ← lote de scraping (fuente + rango de fechas)
-  └── Article[]      ← artículo crudo con HTML, párrafos y scoring IA
+ScrapedRecord        ← scraping batch (source + date range)
+  └── Article[]      ← raw article with HTML, paragraphs and AI scoring
 
 Article
-  ├── criteria / certainty_degree          ← scoring de 1ª pasada (>100 pasa)
-  ├── second_criteria / second_certainty_degree ← scoring de 2ª pasada (>100 pasa)
-  └── pre_capture                          ← JSON con menciones extraídas por IA
+  ├── criteria / certainty_degree          ← 1st-pass scoring (>100 passes)
+  ├── second_criteria / second_certainty_degree ← 2nd-pass scoring (>100 passes)
+  └── pre_capture                          ← JSON with AI-extracted mentions
 
-Article → Note                             ← conversión editorial
-Note(link) → Article                       ← nota por enlace: camino inverso, la Note existe antes que el Article (`source/note_from_link.py`)
+Article → Note                             ← editorial conversion
+Note(link) → Article                       ← note by link: reverse path, the Note exists before the Article (`source/note_from_link.py`)
 Note
-  ├── pre_mentions    ← copia inicial del JSON de pre_capture
-  ├── frozen_pre_capture ← si True, bloquea re-procesamiento
-  └── mentions[]      ← menciones confirmadas (una por proyecto en la nota)
+  ├── pre_mentions    ← initial copy of the pre_capture JSON
+  ├── frozen_pre_capture ← if True, blocks re-processing
+  └── mentions[]      ← confirmed mentions (one per project in the note)
 
-Mention (nota × proyecto)
+Mention (note × project)
   ├── StatusHistory[]
   ├── Impact[]
   ├── Participant[]  →  Actor
@@ -67,47 +65,38 @@ Mention (nota × proyecto)
 
 ---
 
-## Clasificación con IA — una sola ruta
+## AI classification — a single path
 
-Los cuatro flujos heredan de `BaseCriteriaManager` (`source/criteria/__init__.py`) y se disparan con `build_criteria()`:
+The four flows inherit from `BaseCriteriaManager` (`source/criteria/__init__.py`) and are triggered with `build_criteria()`:
 
-| Subclase | Se dispara desde |
+| Subclass | Triggered from |
 |---|---|
 | `FirstCriteriaManager`, `SecondCriteriaManager` | `api/api/views/scraping/views.py` |
-| `PreCaptureManager` | vistas de artículo y nota |
+| `PreCaptureManager` | article and note views |
 | `ReclassifyLegalManager` | `manage.py reclassify_legal_events` |
-| `First`/`Second`/`PreCaptureManager` vía `note_from_link.run_gemini_chain` | hilo de la nota por enlace: llama `build_gemini_request()` + `get_ai_criteria()` directamente, solo para las pasadas que al artículo le faltan (nunca sobrescribe lo que calculó el lote) |
+| `First`/`Second`/`PreCaptureManager` via `note_from_link.run_gemini_chain` | the note-by-link thread: calls `build_gemini_request()` + `get_ai_criteria()` directly, only for the passes the article is missing (never overwrites what the batch computed) |
 
-Dos trampas: `prompt_name`, `version` y `seconds_cache` son atributos de
-clase sin default global —una subclase sin `version` revienta al
-construirse—, y `first`/`second` emiten el subtítulo sin numerar (`adr-0011`)
-porque su esquema acota las referencias a `ge=1` y un `[0]` rompe la
-validación. `pdf_import/clean.py` y `source/link_match.py` (`LinkMatcher`, cotejo enlace → título impreso) quedan fuera del contrato a propósito.
+One trap: `first`/`second` emit the subtitle unnumbered (`adr-0011`) because their schema bounds references to `ge=1` and a `[0]` breaks validation. `pdf_import/clean.py` and `source/link_match.py` (`LinkMatcher`, link → print-title matching) stay outside the contract on purpose.
 
-El hilo de la nota por enlace (`pipeline_thread`) cierra su conexión con `connections.close_all()` en el `finally`; el `connection.close()` comentado de `api/api/views/scraping/views.py` sigue igual (`adr-0002`).
+The note-by-link thread (`pipeline_thread`) closes its connection with `connections.close_all()` in the `finally`; the commented-out `connection.close()` in `api/api/views/scraping/views.py` stays as is (`adr-0002`).
 
 ---
 
-## Pre-captura asistida por IA
+## AI-assisted pre-capture
 
-El proceso lo orquesta `source/criteria/pre_capture.py` (`PreCaptureManager`).
-La compuerta «`second_certainty_degree > 100` y sin `Note` aún» es solo del lote (`get_articles_objects`, `recover_sections.classify`); las vías directas —`start_pre_capture`, `ArticleViewSet.select` y la nota por enlace— corren sin ella y sobre artículos ya ligados. `get_ai_criteria` registra una lista vacía de Gemini como `CriteriaError("No response AI service")`; solo la nota por enlace la lee como «sin menciones relevantes» (`is_empty_precapture`), el lote la sigue tratando como error.
+The process is orchestrated by `source/criteria/pre_capture.py` (`PreCaptureManager`). The gate «`second_certainty_degree > 100` and no `Note` yet» belongs to the batch only (`get_articles_objects`, `recover_sections.classify`); the direct routes —`start_pre_capture`, `ArticleViewSet.select` and the note by link— run without it and on articles already linked. `get_ai_criteria` records an empty list from Gemini as `CriteriaError("No response AI service")`; only the note by link reads it as «no relevant mentions» (`is_empty_precapture`), the batch still treats it as an error.
 
-El prompt usado está en `source/prompts/gemini_pre_capture_criteria_v2.txt`.
-Los esquemas Pydantic de validación del JSON de salida están en
-`source/base_models.py` (`NoteBase`, `MentionBase`, y subclases).
+The prompt in use is chosen by the `prompt_name` and `version` class attributes of `PreCaptureManager`; `make_gemini_request` (`source/criteria/__init__.py`) resolves them to `source/prompts/gemini_{prompt_name}_criteria_{version}.txt`. The Pydantic schemas that validate the output JSON are in `source/base_models.py` (`NoteBase`, `MentionBase`, and subclasses).
 
-La hidratación (`save_criteria_results`) convierte textos libres del JSON de
-la IA en IDs de Django: estados → `space_time.State`, municipios →
-`space_time.Municipality`, tipos de impacto → `impact.ImpactType`, etc.
+Hydration (`save_criteria_results`) turns free text from the AI JSON into Django IDs: states → `space_time.State`, municipalities → `space_time.Municipality`, impact types → `impact.ImpactType`, etc.
 
 ---
 
-## Scoring de artículos
+## Article scoring
 
-`Article.sum_degrees()` pondera la presencia de features en párrafos:
+`Article.sum_degrees()` weights the presence of features in paragraphs:
 
-| Feature | Peso |
+| Feature | Weight |
 |---------|------|
 | opponents | 13 |
 | social_impacts | 18 |
@@ -117,18 +106,12 @@ la IA en IDs de Django: estados → `space_time.State`, municipios →
 
 ---
 
-## Notas legadas desde PDF
+## Legacy notes from PDF
 
-Notas pre-scraping guardadas como PDF (tienen `Note`/`NoteFile` pero no
-`Article` con contenido). `source/pdf_import/` las rescata en dos fases
-idempotentes: extracción del crudo (PyMuPDF → `Article.html_content`) y
-limpieza con Gemini orientada por el título de la `Note`
-(→ `Article.paragraphs`). Excluye La Jornada. Disparador:
-`python manage.py import_pdf_notes`. Esquema: `PdfCleanResult`.
+Pre-scraping notes stored as PDF (they have a `Note`/`NoteFile` but no `Article` with content). `source/pdf_import/` rescues them in two idempotent phases: raw extraction (PyMuPDF → `Article.html_content`) and Gemini cleanup guided by the `Note` title (→ `Article.paragraphs`). Excludes La Jornada. Trigger: `python manage.py import_pdf_notes`. Schema: `PdfCleanResult`.
 
-**El `ScrapedRecord` sintético por fuente** (`pdf_import/utils.py`, rango fijo 2017-01-01..2023-05-31) resuelve el FK `Article.scraped` NOT NULL sin migración. También aloja los artículos del listado de un día sin lote que raspa la nota por enlace, con fechas fuera de su rango; `record_article` los reclama cuando un lote real pasa por ese día, y `check_overlapping_records` lo excluye para que nunca bloquee un lote.
+**The synthetic per-source `ScrapedRecord`** (`pdf_import/utils.py`, fixed range 2017-01-01..2023-05-31) satisfies the NOT NULL FK `Article.scraped` without a migration. It also hosts the articles from a day's listing with no batch that the note by link scrapes, with dates outside its range; `record_article` reclaims them when a real batch goes through that day, and `check_overlapping_records` excludes it so it never blocks a batch.
 
 ---
 
-Para definiciones conceptuales de las entidades que genera el pipeline
-(proyecto, actor, impacto, evento, etc.), ver el skill `ocs-entities`.
+For conceptual definitions of the entities the pipeline produces (project, actor, impact, event, etc.), see the `ocs-entities` skill.

@@ -13,10 +13,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   collection_data: Object,
 })
 
@@ -85,13 +81,11 @@ const elem_id = computed(() => {
 <!--        v-if="false"-->
 <!--        :results="child_collection.results"-->
 <!--        :collection_data="child_collection.collection_data"-->
-<!--        :show_details="show_details"-->
 <!--      />-->
       <PanelsResult
         v-if="child_collection.results"
         :results="child_collection.results"
         :collection_data="child_collection.collection_data"
-        :show_details="show_details"
         :total_count="child_collection.results.length"
         in_sheet
       >

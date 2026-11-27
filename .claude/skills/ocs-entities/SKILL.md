@@ -17,4 +17,4 @@ Cada entidad tiene su propio archivo en `references/`. Cárgalos bajo demanda se
 | Ubicación | [location.md](references/location.md) | Modelo `Location`, contrato de `geojson` (punto/línea/polígono, Multi*), filtros «tiene geometría» y de completitud, importación de archivos |
 
 
-> Para el ciclo de vida de `Article → Note → Mention` y el pipeline de pre-captura IA, ver `api/source/CLAUDE.md`.**
+> Para el ciclo de vida de `Article → Note → Mention` y el pipeline de pre-captura IA, ver `api/source/CLAUDE.md`.

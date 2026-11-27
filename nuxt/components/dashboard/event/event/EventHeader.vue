@@ -11,10 +11,6 @@ const props = defineProps({
   mentions: Array,
   collection_data: Object,
   is_small: Boolean,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   parent: String,
 })
 
@@ -61,7 +57,6 @@ const final_event_types = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
   >
     <template #icon v-if="final_event_types.length">

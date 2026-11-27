@@ -15,7 +15,6 @@
 <!--      <PanelsResult-->
 <!--        :results="others_parents"-->
 <!--        :collection_data="schemas.collections_dict['actor']"-->
-<!--        :show_details="show_details"-->
 <!--        :total_count="others_parents.length"-->
 <!--        in_sheet-->
 <!--        is_simple-->

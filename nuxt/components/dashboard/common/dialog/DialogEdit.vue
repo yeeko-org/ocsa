@@ -146,14 +146,12 @@ defineExpose({finishSave, stopSaving})
           <PanelList
             :results="selected_results"
             :collection_data="collection_data"
-            :show_details="true"
           />
         </template>
         <component
           v-if="show_sheet && sheet_component"
           :is="sheet_component"
           :full_main="full_main"
-          :show_details="true"
           :collection_data="collection_data"
         />
       </v-card-text>

@@ -99,7 +99,6 @@ const group_results = computed(() => {
 <!--            v-if="key === 'group'"-->
 <!--            :results="group_results"-->
 <!--            :collection_data="collection"-->
-<!--            show_details-->
 <!--          />-->
           <div
             v-if="key === 'group'"
@@ -108,7 +107,6 @@ const group_results = computed(() => {
             <PanelsResult
               :results="group_results"
               :collection_data="collection"
-              show_details
               in_sheet
             />
           </div>

@@ -2,23 +2,18 @@
 
 import PanelCommon from "~/components/dashboard/common/main/PanelCommon.vue";
 
-import {shallowRef, nextTick} from 'vue'
+import {shallowRef} from 'vue'
 
 const props = defineProps({
   results: Array,
   collection_data: Object,
   sel: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   parent: String,
   is_simple: Boolean,
   main_action: String,
 })
 
 const open_panels = ref([])
-const main_show_details = ref(false)
 
 const header_component = shallowRef('')
 const sheet_component = shallowRef('')
@@ -71,14 +66,6 @@ function deleteItem(elem_id) {
   props.results.splice(index, 1)
 }
 
-function changeShowDetails() {
-  nextTick(() => {
-    setTimeout(() => {
-      main_show_details.value = true
-    }, 10)
-  })
-}
-
 const elem_id = computed(() => props.collection_data.pk)
 
 // function saveItem() {
@@ -99,7 +86,6 @@ const elem_id = computed(() => props.collection_data.pk)
       :main="elem"
       :sel="sel"
       :main_action="main_action"
-      @finish-open="changeShowDetails"
       @item-saved="addItem"
       @item-deleted="deleteItem"
       @select-item="emits('select-item', $event)"
@@ -112,7 +98,6 @@ const elem_id = computed(() => props.collection_data.pk)
           :is="header_component"
           :main="elem"
           :collection_data="collection_data"
-          :show_details="show_details"
           @open-panel="openMain"
           :parent="parent"
           :is_simple="is_simple"
@@ -125,7 +110,6 @@ const elem_id = computed(() => props.collection_data.pk)
         <component
           :is="sheet_component"
           :full_main="full_main"
-          :show_details="main_show_details"
           :collection_data="collection_data"
         />
       </template>

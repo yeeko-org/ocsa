@@ -7,10 +7,6 @@ import DescriptionIcon from "~/components/dashboard/common/utils/DescriptionIcon
 const props = defineProps({
   main: Object,
   collection_data: Object,
-  show_details: {
-    type: Boolean,
-    default: false,
-  },
   height: {
     type: Number,
     default: 64,

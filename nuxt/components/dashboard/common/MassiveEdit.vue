@@ -144,7 +144,6 @@ function sendMassiveEdit() {
             clearable
             hide-details
             style="max-width: 320px; min-width: 200px;"
-            @change-status="applyFilters"
             class="pr-3 pl-0 py-1"
           />
           <div

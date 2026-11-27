@@ -1,6 +1,6 @@
 ---
 name: map-mobile-ux
-description: Design rules for the public map at phone widths, resolved from Apple HIG, Material, Google Maps SDKs, Mapbox, WCAG and NN/g. Load before proposing any change to the mobile map: sheet, chips, legend, controls, clusters, touch targets, attribution.
+description: "Design rules for the public map at phone widths, resolved from Apple HIG, Material, Google Maps SDKs, Mapbox, WCAG and NN/g. Load before proposing any change to the mobile map: sheet, chips, legend, controls, clusters, touch targets, attribution."
 metadata:
   rules: 2026-09-05
   type: domain

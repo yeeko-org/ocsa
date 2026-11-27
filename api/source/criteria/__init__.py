@@ -62,10 +62,16 @@ class BaseCriteriaManager(ABC):
     user: User | None
 
     # Cada subclase declara los suyos: sin default global, dos flujos no
-    # pueden quedarse con versiones distintas del prompt sin que se note.
+    # pueden compartir en silencio la misma versión del prompt.
     prompt_name: str
-    version: str = ""
+    version: str
     seconds_cache: int = 2
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        super().__init_subclass__(**kwargs)
+        for attr in ("prompt_name", "version"):
+            if not getattr(cls, attr, None):
+                raise TypeError(f"{cls.__name__} debe declarar `{attr}`")
 
     def __init__(
             self, recover_record: ScrapedRecord | None = None,
@@ -78,9 +84,6 @@ class BaseCriteriaManager(ABC):
         self.is_test = is_test
         if prompt_version:
             self.version = prompt_version
-        if not self.version:
-            raise ValueError(
-                f"{type(self).__name__} debe declarar `version`")
 
     def add_errors(self, errors: List[str]) -> None:
         # Los flujos sin lote (p. ej. `reclassify_legal`) no tienen dónde

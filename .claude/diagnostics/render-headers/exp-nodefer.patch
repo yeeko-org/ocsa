@@ -1,0 +1,4 @@
+22c22
+< const real_show_details = ref(false)
+---
+> const real_show_details = ref(true)

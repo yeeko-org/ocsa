@@ -60,7 +60,4 @@ Register a ViewSet in `catalog_registry`/`collection_registry` only when the mod
 - Rules, thresholds and invariants of the engine: skill `ocs-geo` (`.claude/skills/ocs-geo/`) and docs `adr-0026`.
 
 ### Testing
-Suites unitarias con el runner nativo más diagnósticos re-ejecutables que golpean servicios reales (proxy, PressReader, Gemini) y por tanto cuestan. Ver [TESTING.md](TESTING.md) antes de correr cualquiera.
-
-### Documentación de proceso
-Decisiones (ADR), tareas abiertas y bitácoras viven en el submódulo privado `../docs/`, indexadas por frontmatter y enlazadas con `[[id]]`. Ver el skill `documenter`.
+Unit suites with the native runner, plus re-runnable diagnostics that hit real services (proxy, PressReader, Gemini) and therefore cost money. See [TESTING.md](TESTING.md) before running any.

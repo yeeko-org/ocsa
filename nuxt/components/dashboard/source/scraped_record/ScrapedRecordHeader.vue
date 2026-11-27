@@ -11,7 +11,6 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  show_details: Boolean,
   collection_data: Object,
 })
 
@@ -31,7 +30,6 @@ const is_init_ready = computed(() => {
 <template>
   <HeaderCommon
     :main="main"
-    :show_details="show_details"
     :collection_data="collection_data"
   >
     <template #title>

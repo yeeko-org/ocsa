@@ -1,9 +1,6 @@
 # Desplazamiento forzado
 
-Registro detallado de casos de desplazamiento forzado de personas
-asociados a un evento o a una afectación. Es una tabla hija: cada
-fila de `df_displacement` cuelga de **un** `event_event` o de **una**
-`impact_impact` (o de ambos, si la narrativa lo amerita).
+Registro detallado de casos de desplazamiento forzado de personas asociados a un evento o a una afectación. Es una tabla hija: cada fila de `df_displacement` cuelga de **un** `event_event` o de **una** `impact_impact` (o de ambos, si la narrativa lo amerita).
 
 ## Tabla principal
 
@@ -39,10 +36,7 @@ Valores fijos:
 | 1 | Interno | TRUE | FALSE |
 | 2 | Internacional | FALSE | TRUE |
 
-El flag `show_countries` indica que el destino es un país (usar
-`destination_country_id`); `show_states` indica que el destino es
-dentro de México (usar `destination_state_id`,
-`destination_municipality_id`, `destination_locality_id`).
+El flag `show_countries` indica que el destino es un país (usar `destination_country_id`); `show_states` indica que el destino es dentro de México (usar `destination_state_id`, `destination_municipality_id`, `destination_locality_id`).
 
 ### `df_populationsize`
 
@@ -60,35 +54,17 @@ dentro de México (usar `destination_state_id`,
 
 ## Ubicación en desplazamiento: menú de opciones
 
-El desplazamiento **no** usa `space_time_location`. Sus columnas de
-origen y destino apuntan directamente a
-`space_time_state` / `space_time_municipality` / `space_time_locality`
-(y `classify_country` para destino internacional). Esto difiere de
-cómo se resuelve la ubicación para proyectos, eventos y afectaciones.
+El desplazamiento **no** usa `space_time_location`. Sus columnas de origen y destino apuntan directamente a `space_time_state` / `space_time_municipality` / `space_time_locality` (y `classify_country` para destino internacional). Esto difiere de cómo se resuelve la ubicación para proyectos, eventos y afectaciones.
 
-Además, como `df_displacement` cuelga de un evento o afectación (vía
-sus columnas propias `event_id` o `impact_id`, ambas nullable), hereda
-por la mención de la nota la ubicación del proyecto. Eventos y
-afectaciones no tienen ubicación propia.
+Además, como `df_displacement` cuelga de un evento o afectación (vía sus columnas propias `event_id` o `impact_id`, ambas nullable), hereda por la mención de la nota la ubicación del proyecto. Eventos y afectaciones no tienen ubicación propia.
 
-Cuando la usuaria pida "la ubicación" de un desplazamiento, **el
-agente debe preguntar** cuál o cuáles niveles quiere, porque no hay
-default limpio. El menú:
+Cuando la usuaria pida "la ubicación" de un desplazamiento, **el agente debe preguntar** cuál o cuáles niveles quiere, porque no hay default limpio. El menú:
 
-1. **Origen** del desplazamiento (`origin_state_id`,
-   `origin_municipality_id`, `origin_locality_id` en
-   `df_displacement`).
-2. **Destino** del desplazamiento
-   (`destination_state/municipality/locality_id` para interno;
-   `destination_country_id` para internacional, según
-   `df_dimension`).
-3. **Ubicación del proyecto** al que pertenece la nota, vía
-   `mention → project → space_time_location`, con el patrón canónico
-   de `status_location.priority`.
+1. **Origen** del desplazamiento (`origin_state_id`, `origin_municipality_id`, `origin_locality_id` en `df_displacement`).
+2. **Destino** del desplazamiento (`destination_state/municipality/locality_id` para interno; `destination_country_id` para internacional, según `df_dimension`).
+3. **Ubicación del proyecto** al que pertenece la nota, vía `mention → project → space_time_location`, con el patrón canónico de `status_location.priority`.
 
-Después de que la usuaria elija, combinar los niveles pedidos en un
-solo `SELECT` con `LEFT JOIN`s (los tres niveles son opcionales e
-independientes entre sí).
+Después de que la usuaria elija, combinar los niveles pedidos en un solo `SELECT` con `LEFT JOIN`s (los tres niveles son opcionales e independientes entre sí).
 
 ## Ejemplos
 
@@ -140,16 +116,7 @@ ORDER BY n_desplazamientos DESC
 
 ## Trampas frecuentes
 
-- `event_id` e `impact_id` son ambos nullable. Un desplazamiento
-  puede estar ligado a uno, al otro o a los dos. Usar `LEFT JOIN`
-  cuando cruces con esas tablas, salvo que tu pregunta sea
-  específica ("desplazamientos por violencia" → `WHERE event_id IS
-  NOT NULL`).
-- Para desplazamiento **interno**, el destino está en
-  `destination_state/municipality/locality`; `destination_country_id`
-  suele ser `NULL`.
-- Para desplazamiento **internacional** al revés: el destino vive en
-  `destination_country_id` y los campos de estado/municipio/localidad
-  de destino suelen ser `NULL`.
-- `population_size` tiene `status_validation`; por defecto no se
-  filtra.
+- `event_id` e `impact_id` son ambos nullable. Un desplazamiento puede estar ligado a uno, al otro o a los dos. Usar `LEFT JOIN` cuando cruces con esas tablas, salvo que tu pregunta sea específica ("desplazamientos por violencia" → `WHERE event_id IS NOT NULL`).
+- Para desplazamiento **interno**, el destino está en `destination_state/municipality/locality`; `destination_country_id` suele ser `NULL`.
+- Para desplazamiento **internacional** al revés: el destino vive en `destination_country_id` y los campos de estado/municipio/localidad de destino suelen ser `NULL`.
+- `population_size` tiene `status_validation`; por defecto no se filtra.

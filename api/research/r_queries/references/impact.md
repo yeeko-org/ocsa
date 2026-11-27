@@ -1,8 +1,6 @@
 # Afectaciones
 
-Una **afectación** (o impacto) es una consecuencia negativa directa
-del megaproyecto sobre comunidades, territorio o ecosistemas. Se
-organiza en dos grupos: sociales y ecológicos.
+Una **afectación** (o impacto) es una consecuencia negativa directa del megaproyecto sobre comunidades, territorio o ecosistemas. Se organiza en dos grupos: sociales y ecológicos.
 
 ## Tablas
 
@@ -47,8 +45,7 @@ Tipos concretos dentro de cada grupo.
 
 ### `impact_impactsubtype`
 
-Subtipos dentro de cada tipo. Es opcional: un impacto puede tener
-solo `impact_type_id` y dejar `impact_subtype_id` en `NULL`.
+Subtipos dentro de cada tipo. Es opcional: un impacto puede tener solo `impact_type_id` y dejar `impact_subtype_id` en `NULL`.
 
 | Columna | Tipo |
 |---------|------|
@@ -59,10 +56,8 @@ solo `impact_type_id` y dejar `impact_subtype_id` en `NULL`.
 
 ## Ubicación de la afectación
 
-- La afectación no tiene ubicación propia: se hereda la del proyecto
-  vía `source_mention.project_id`.
-- Se selecciona la ubicación de mayor
-  `status_location.priority` cuando hay varias (ver `space_time.md`).
+- La afectación no tiene ubicación propia: se hereda la del proyecto vía `source_mention.project_id`.
+- Se selecciona la ubicación de mayor `status_location.priority` cuando hay varias (ver `space_time.md`).
 
 ## Ejemplos
 
@@ -101,14 +96,7 @@ ORDER BY it.name, n DESC
 
 ## Trampas frecuentes
 
-- `is_potential = TRUE` marca afectaciones que se proyectan o
-  advierten, pero aún no ocurrieron. Si la pregunta es "afectaciones
-  reales", filtrar `im.is_potential IS NOT TRUE`.
-- `impact_subtype_id` es opcional. Usar `LEFT JOIN` al unir con
-  `impact_impactsubtype` para no perder registros sin subtipo.
-- Los catálogos `impact_impacttype` e `impact_impactsubtype` tienen
-  `status_validation`. Existen tipos en revisión conviviendo con
-  tipos validados; por defecto no se filtran (ver `esquema_bd.md`).
-- La misma afectación puede mencionarse en varias notas (varias
-  `source_mention`). Para contar "afectaciones únicas", decidir si
-  cuentas por `im.id` o si agrupas por proyecto + tipo.
+- `is_potential = TRUE` marca afectaciones que se proyectan o advierten, pero aún no ocurrieron. Si la pregunta es "afectaciones reales", filtrar `im.is_potential IS NOT TRUE`.
+- `impact_subtype_id` es opcional. Usar `LEFT JOIN` al unir con `impact_impactsubtype` para no perder registros sin subtipo.
+- Los catálogos `impact_impacttype` e `impact_impactsubtype` tienen `status_validation`. Existen tipos en revisión conviviendo con tipos validados; por defecto no se filtran (ver `esquema_bd.md`).
+- La misma afectación puede mencionarse en varias notas (varias `source_mention`). Para contar "afectaciones únicas", decidir si cuentas por `im.id` o si agrupas por proyecto + tipo.
