@@ -8,6 +8,7 @@ export const useDashboardStore = defineStore('dash', {
     global_snackbar: false,
     global_snackbar_message: '',
     global_snackbar_color: 'success',
+    note_two_columns: true,
   }),
   actions: {
     showSnackbar(message = 'Cambios guardados', color = 'success') {

@@ -11,9 +11,19 @@ const dashboardStore = useDashboardStore()
 const authStore = useAuthStore()
 const { schemas, current_collection_data, cats } = storeToRefs(mainStore)
 const {
-  global_snackbar, global_snackbar_message, global_snackbar_color
+  global_snackbar, global_snackbar_message, global_snackbar_color,
+  note_two_columns,
 } = storeToRefs(dashboardStore)
 const { is_full_editor, is_staff } = storeToRefs(authStore);
+
+// Cookie y no localStorage: el server la lee, así el primer render ya sale
+// con el modo elegido y no hay salto al hidratar.
+const two_columns_cookie = useCookie('two_columns_ocsa', {
+  default: () => true,
+  maxAge: 60 * 60 * 24 * 365,
+})
+note_two_columns.value = two_columns_cookie.value
+watch(note_two_columns, (value) => two_columns_cookie.value = value)
 // const { fetchCatalogs } = mainStore
 const { logout } = authStore
 const { rebuildMapIndex } = mainStore
@@ -189,6 +199,15 @@ const main_collections = computed(() => {
         </v-toolbar-title>
       </client-only>
       <v-spacer></v-spacer>
+      <v-switch
+        v-model="note_two_columns"
+        color="white"
+        base-color="white"
+        class="flex-grow-0 mr-4 text-white"
+        hide-details
+        density="compact"
+        label="Dos columnas por defecto"
+      ></v-switch>
       <client-only>
         <v-btn
           v-if="is_staff"
