@@ -1,6 +1,6 @@
 # Read-only inventory of every registered collection/catalog schema.
 # Usage (from api/): venv/bin/python manage.py shell < \
-#   ../.claude/diagnostics/render-headers/inventory_collections.py  # nopath
+#   ../.claude/diagnostics/render-headers/inventory_collections.py
 import inspect
 import json
 

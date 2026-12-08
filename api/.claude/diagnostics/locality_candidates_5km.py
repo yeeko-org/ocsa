@@ -5,7 +5,7 @@ Solo lectura: no escribe en la base ni toca ningún modelo. Reutiliza los
 índices del motor (`space_time/geolocate.py`) y la medida de
 `space_time/far_pins.py`.
 
-    venv/bin/python .claude/diagnostics/locality_candidates_5km.py  # nopath
+    venv/bin/python .claude/diagnostics/locality_candidates_5km.py
 
 Tres bloques:
 

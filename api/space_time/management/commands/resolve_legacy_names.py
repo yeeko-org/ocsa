@@ -19,7 +19,7 @@ from space_time.legacy_names import (
     parse_yeeko_fragments, type3_signal, verdict_for)
 from space_time.models import Location
 
-DEFAULT_OUT = ".claude/verdicts/legacy_names_verdicts.csv"  # nopath
+DEFAULT_OUT = ".claude/verdicts/legacy_names_verdicts.csv"
 FIELDS = [
     "location_id", "project_id", "has_project", "has_geometry", "status",
     "template", "legacy_value", "scope_state", "scope_municipality",

@@ -1,3 +1,4 @@
 {
-    "exclude": ["docs/keys/**", "docs/skills/**", "docs/scripts/**"]
+    "exclude": ["docs/keys/**", "docs/skills/**", "docs/scripts/**"],
+    "subprojects": ["api", "nuxt"]
 }

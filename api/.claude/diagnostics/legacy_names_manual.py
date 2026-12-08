@@ -82,13 +82,13 @@ TABLE = {
  (16218, "Pueblo Cuautepec"): (D, "", "", COL),
 }
 
-src = os.path.join(BASE, ".claude/legacy_names_verdicts_project.csv")  # nopath
+src = os.path.join(BASE, ".claude/legacy_names_verdicts_project.csv")
 rows = [r for r in csv.DictReader(open(src)) if r["verdict"] == "sin_resolver"]
 missing = [(r["location_id"], r["legacy_value"]) for r in rows
            if (int(r["location_id"]), r["legacy_value"]) not in TABLE]
 assert not missing, missing
 out = os.path.join(
-    BASE, ".claude/verdicts/legacy_names_manual_project.csv")  # nopath
+    BASE, ".claude/verdicts/legacy_names_manual_project.csv")
 fields = ["location_id", "project_id", "legacy_value", "scope_municipality",
           "has_geometry", "verdict", "candidate_name", "candidate_id",
           "reason"]

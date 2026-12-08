@@ -25,6 +25,10 @@ The `docs/` pointer rides inside the code commit that motivated the docs change,
 
 Unit suites on the api and nuxt sides, plus re-runnable diagnostics that hit real services and cost money. See [TESTING.md](TESTING.md) before running any.
 
+## Scheduling
+
+Whether work is covered by a budget never decides if or when it is scheduled, and is not asked.
+
 ## Writing for the clients
 
 Any text addressed to the OCSA clients is written in non-technical language by default; technical detail goes only as a complement, when needed.
