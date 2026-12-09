@@ -1,7 +1,6 @@
 ---
 name: dashboard-collections
-description: >
-  [nuxt] Cómo el dashboard schema-driven renderiza cualquier colección: los componentes por modelo que se cargan por convención de nombre (Header/Sheet/Edit/EditSimple/Card) mediante import() dinámico, el contrato del payload de catálogos, la barra de filtros automática y las listas de colecciones hijas. Úsalo antes de tocar, renombrar, mover o borrar cualquier archivo bajo components/dashboard/{app_label}/{snake_name}/, al agregar la vista de una colección nueva, al depurar por qué se renderiza un fallback genérico, o al trabajar en CollectionDisplay / PanelList / PanelCommon / DialogEdit / CardComponent.
+description: "[nuxt] Cómo el dashboard renderiza cada colección: componentes por modelo cargados por convención de nombre, filtros automáticos y colecciones hijas. Úsalo antes de tocar, renombrar o borrar un componente del dashboard."
 ---
 
 # dashboard-collections (frontend OCSA)

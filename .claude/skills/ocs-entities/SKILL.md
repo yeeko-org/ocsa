@@ -1,9 +1,11 @@
 ---
 name: ocs-entities
-description: Referencia de entidades OCSA (proyecto, actor, participación, mención, evento, impacto, desplazamiento, ubicación) y sus relaciones. Activar al construir queries, filtros, exportaciones o consultar campos/catálogos que crucen estas entidades. Mention es el hub central que conecta Note, Project, Participant/Actor, Event e Impact.
+description: "Referencia de entidades OCSA (proyecto, actor, participación, mención, evento, impacto, desplazamiento, ubicación) y sus relaciones. Activar al construir queries, filtros o exportaciones que crucen estas entidades."
 ---
 
 # OCS Entities — Reference Index
+
+`Mention` es el hub central que conecta `Note`, `Project`, `Participant`/`Actor`, `Event` e `Impact`.
 
 Cada entidad tiene su propio archivo en `references/`. Cárgalos bajo demanda según lo que se esté trabajando:
 

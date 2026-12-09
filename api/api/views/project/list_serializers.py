@@ -166,7 +166,7 @@ class ProjectLocationVizSerializer(ConditionalFieldsMixin):
         model = Project
         fields = [
             'id', 'name', 'alternative_names', 'description',
-            'megaproject_type', 'is_grouper', 'parent_project'
+            'megaproject_type', 'is_grouper', 'parent_project', 'is_active'
         ]
 
 

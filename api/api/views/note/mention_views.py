@@ -73,7 +73,7 @@ class ParticipantViewSet(ClickHistoryMixin, BaseGenericViewSet):
     filterset_class = ParticipantFilter
     serializer_class = ParticipantFullSerializer
     is_mention_child = True
-    search_fields = ['actor__name']
+    search_fields = ['actor__name', 'actor__alternative_names']
     ordering = ['actor__name']
 
     def get_serializer_class(self):

@@ -59,6 +59,7 @@ class ProjectSimpleSerializer(ConditionalFieldsMixin):
         fields = [
             'id', 'name', 'alternative_names', 'description',
             'megaproject_type', 'is_grouper', 'parent_project',
+            'is_active', 'status_updated_at',
         ]
 
 

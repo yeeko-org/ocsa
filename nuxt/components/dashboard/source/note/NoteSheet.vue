@@ -196,7 +196,7 @@ function copyMention(mention_to_copy) {
     })
 }
 
-// El modo del header manda: la nota arranca en él y, cada vez que se mueve,
+// El modo del menú manda: la nota arranca en él y, cada vez que se mueve,
 // lo vuelve a tomar aunque su propio switch se haya cambiado a mano.
 const { note_two_columns } = storeToRefs(dashboardStore)
 const two_columns = ref(note_two_columns.value)

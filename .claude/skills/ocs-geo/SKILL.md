@@ -1,6 +1,6 @@
 ---
 name: ocs-geo
-description: Reglas operativas de la geolocalización de OCSA — motor que deriva estado, municipio, municipios atravesados, localidad y centroide de una `Location`; cartografía del INEGI (Marco Geoestadístico, AGEEML) y sus loaders; contrato del `geojson`. Activar al tocar `space_time/geolocate.py`, umbrales de intersección, `load_geometries`/`load_municipios`/`load_localidades`, los shapefiles de `geo_files/`, el endpoint `/location/geolocate/` (GET para un punto, POST para un trazo) o el composable `useGeolocate`.
+description: "Reglas de la geolocalización de OCSA: el motor que deriva estado, municipio y localidad de una ubicación, la cartografía del INEGI y sus loaders, y el contrato del geojson. Activar al tocar geolocalización o geometrías."
 ---
 
 # OCS Geo — índice de referencias

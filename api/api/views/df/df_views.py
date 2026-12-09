@@ -19,6 +19,11 @@ class DisplacementViewSet(BaseStatusViewSet):
     queryset = Displacement.objects.all()
     serializer_class = DisplacementFullSerializer
     filterset_class = DisplacementFilter
+    search_fields = [
+        'event__description', 'impact__description',
+        'origin_state__name', 'origin_municipality__name',
+        'destination_state__name', 'destination_municipality__name',
+    ]
 
     def get_serializer_class(self):
         action_serializer = {

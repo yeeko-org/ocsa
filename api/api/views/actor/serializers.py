@@ -11,7 +11,8 @@ class ProjectBaseSerializer(serializers.ModelSerializer):
         model = Project
         fields = [
             'id', 'name', 'parent_project', 'alternative_names',
-            'conflict', 'megaproject_type']
+            'conflict', 'megaproject_type', 'is_active',
+            'status_updated_at']
 
 
 class NoteBasicSerializer(serializers.ModelSerializer):

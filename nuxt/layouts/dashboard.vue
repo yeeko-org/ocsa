@@ -199,15 +199,6 @@ const main_collections = computed(() => {
         </v-toolbar-title>
       </client-only>
       <v-spacer></v-spacer>
-      <v-switch
-        v-model="note_two_columns"
-        color="white"
-        base-color="white"
-        class="flex-grow-0 mr-4 text-white"
-        hide-details
-        density="compact"
-        label="Dos columnas por defecto"
-      ></v-switch>
       <client-only>
         <v-btn
           v-if="is_staff"
@@ -326,6 +317,26 @@ const main_collections = computed(() => {
         >
           <template v-slot:prepend>
             <v-icon color="accent">hub</v-icon>
+          </template>
+        </v-list-item>
+        <v-divider></v-divider>
+        <!-- El switch es readonly: el clic sube al item, que es quien
+        alterna, y así toda la fila responde sin cambiar dos veces. -->
+        <v-list-item
+          title="Notas en dos columnas"
+          @click="note_two_columns = !note_two_columns"
+        >
+          <template v-slot:prepend>
+            <v-icon color="accent">vertical_split</v-icon>
+          </template>
+          <template v-slot:append>
+            <v-switch
+              :model-value="note_two_columns"
+              color="accent"
+              hide-details
+              density="compact"
+              readonly
+            ></v-switch>
           </template>
         </v-list-item>
       </v-list>

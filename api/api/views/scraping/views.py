@@ -119,6 +119,7 @@ class ScrapedRecordView(BaseGenericViewSet):
     serializer_class = ScrapedRecordSerializer
     permission_classes = [IsFullEditorOrReadOnly]
     ordering = ['-from_date']
+    search_fields = ['source__name']
 
     filterset_class = ScrapedRecordFilter
 

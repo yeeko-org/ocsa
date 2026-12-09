@@ -1,6 +1,6 @@
 # TESTING
 
-Estado real del repo, no un ideal: hay **ocho suites montadas** —el invariante de escritura de adjuntos, la nota desde enlace y el texto de interés de la IA, en `source/`; el criterio de visibilidad del mapa, en `space_time/tests/`; la carga del catálogo del INPI, en `classify/`; el reparto de los pueblos indígenas compuestos al pasar a muchos a muchos, en `actor/`; el propósito y los exports de eventos, en `event/`; el historial de clics, en `task/`; la protección de usuarios contra el borrado, en `profile_auth/`, y la fusión del dashboard y el estatus del proyecto, en `project/`— sobre el runner nativo de Django. Los demás `tests.py` siguen siendo esqueletos vacíos.
+Estado real del repo, no un ideal: hay **nueve suites montadas** —el invariante de escritura de adjuntos, la nota desde enlace y el texto de interés de la IA, en `source/`; el criterio de visibilidad del mapa, en `space_time/tests/`; la carga del catálogo del INPI, en `classify/`; el reparto de los pueblos indígenas compuestos al pasar a muchos a muchos y la edición masiva de muchos a muchos, en `actor/`; el propósito y los exports de eventos, en `event/`; el historial de clics, en `task/`; la protección de usuarios contra el borrado, en `profile_auth/`; la fusión del dashboard y el estatus del proyecto, en `project/`, y los campos de búsqueda de todas las colecciones, en `work_flux/`— sobre el runner nativo de Django. Los demás `tests.py` siguen siendo esqueletos vacíos.
 
 Lo demás son **diagnósticos re-ejecutables**: scripts que verifican contra el mundo real (la red, la base) en vez de contra aserciones. Se corren a mano cuando hace falta, no en cada commit.
 
@@ -8,7 +8,7 @@ Lo demás son **diagnósticos re-ejecutables**: scripts que verifican contra el 
 
 | Nivel | Estado |
 |---|---|
-| Unitario / integración (`django.test`, runner nativo) | **Sí** — `source` (adjuntos, nota desde enlace, texto de interés de la IA), `space_time` (visibilidad del mapa, filtros de pendientes y geolocalización), `classify` (catálogo del INPI), `actor` (reparto de los pueblos compuestos), `event` (propósito y exports), `task` (historial de clics), `profile_auth` (usuarios que no se borran) y `project` (fusión del dashboard, estatus del proyecto) |
+| Unitario / integración (`django.test`, runner nativo) | **Sí** — `source` (adjuntos, nota desde enlace, texto de interés de la IA), `space_time` (visibilidad del mapa, filtros de pendientes y geolocalización), `classify` (catálogo del INPI), `actor` (reparto de los pueblos compuestos, edición masiva de muchos a muchos), `event` (propósito y exports), `task` (historial de clics), `profile_auth` (usuarios que no se borran), `project` (fusión del dashboard, estatus del proyecto) y `work_flux` (campos de búsqueda de las colecciones) |
 | E2E | No montado |
 | Diagnósticos manuales | **Sí** — ver abajo |
 
@@ -69,6 +69,10 @@ DATABASE_SCHEMA= python manage.py test actor --noinput
 
 `actor/test_indigenous_groups_migration.py`, cuatro tests, ~3 s, **sin red y sin costo**: el paso de `Actor.indigenous_group` (FK) a `indigenous_groups` (muchos a muchos) en la migración `actor/migrations/0008_actor_indigenous_groups.py`, corrido con un `MigrationExecutor` de la 0007 a la 0008 sobre un `TransactionTestCase` que al final vacía el catálogo y vuelve a las hojas del grafo. Un actor con un pueblo cualquiera lo conserva y uno sin pueblo queda vacío; los actores de cada una de las cinco entradas compuestas de `COMPOSITE_SPLITS` quedan con exactamente los pueblos que la compuesta nombra y la compuesta desaparece, incluida la que se guardó con un espacio al final; con catálogo poblado, que falte una compuesta o un pueblo destino detiene la migración con un `RuntimeError` que lo nombra, y un catálogo vacío —el de la base de test recién creada— no reparte nada.
 
+### Edición masiva de muchos a muchos (`actor`)
+
+Corre con el mismo comando. `actor/test_massive_m2m.py`, dos tests, ~0.2 s, **sin red y sin costo**: `PATCH /api/actor/<id>/massive_patch/` con un muchos a muchos (`belongs`) y un campo simple (`geo_reach`) responde 200, deja en cada actor seleccionado exactamente los valores mandados y el campo simple puesto, y no toca al actor que no está en `elems_ids`; una lista vacía deja el muchos a muchos vacío. Muerde si `MassiveEdit.apply_massive` (`api/views/common_views.py`) vuelve a mandar el muchos a muchos a `.update()`, que lo rechaza con `FieldError` (el 500 que daba el dashboard). Va sobre actores porque el serializador de su `massive_patch` (`ActorEditeSerializer`) no exige el nombre y el payload lleva solo los campos editados, como lo manda el dashboard (que usa `massive_patch` en todas las colecciones).
+
 ### Propósito y exports de eventos (`event`)
 
 ```bash
@@ -104,6 +108,14 @@ DATABASE_SCHEMA= python manage.py test project --noinput
 ### Estatus del proyecto (`project`)
 
 Corre con el mismo comando. `project/test_status.py`, cinco tests, ~0.8 s, **sin red y sin costo** (`adr-0043`). Uno es el volcado único del estatus anterior en `Project.status_log` (migración `project/migrations/0013_fill_status_log.py`), corrido con un `MigrationExecutor` de la 0012 a la 0013 sobre un `TransactionTestCase` que al final vuelve a las hojas del grafo: el estatus propio del proyecto queda en `project_status`, el historial de sus menciones va del más reciente al más viejo con la fecha propia del registro o, si no tiene, la de su nota, el registro sin estatus se omite, el proyecto sin nada queda con `{}` y ninguno sale con `is_active`. Los otros cuatro protegen la regla de la fecha: `status_updated_at` la pone el servidor solo cuando `is_active` cambia —de nulo a valor y de un valor a otro, no al guardar otra cosa ni al repetir el mismo valor—, `save(update_fields=…)` sin `is_active` no lo escribe, y `PATCH /api/project/<id>/` que intenta volver a nulo responde 400 con `IS_ACTIVE_LOCKED_MSG` sin tocar el valor.
+
+### Campos de búsqueda de las colecciones (`work_flux`)
+
+```bash
+DATABASE_SCHEMA= python manage.py test work_flux --noinput
+```
+
+`work_flux/test_search_fields.py`, un test, ~0.01 s, **sin red, sin costo y sin tocar la base**: recorre los dos routers (`api/urls.py` y `api/views/catalogs/urls.py`) y, para cada vista con filtro de búsqueda, arma —sin ejecutarlo— un filtro sobre su modelo por cada entrada de `search_fields` (sin los prefijos `^=@$`); un `FieldError` ahí es el 500 que el buscador del panel del dashboard provoca al mandar `?q=` a una colección cuyo modelo no tiene el campo. Las vistas base buscan por `name` por omisión, así que una colección nueva sin ese campo lo hace fallar hasta que declare los suyos. Un subtest por colección nombra la que falla. Vive en `work_flux` porque `api/` no es una app instalada y el runner no descubriría tests ahí.
 
 Setup compartido: `work_flux/test_helpers.py::make_status(name, group, **kw)` crea el `StatusControl` sembrando antes su `StatusGroup` (el FK lo exige desde la 0008) y limpia el caché por proceso de `api.permissions.status_fields()` cuando el grupo es nuevo.
 
