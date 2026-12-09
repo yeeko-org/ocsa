@@ -1,4 +1,4 @@
-from actor.migrate.common import text_normalizer
+from utils.universal import text_normalizer
 from space_time.models import State
 from space_time.states_data import states
 

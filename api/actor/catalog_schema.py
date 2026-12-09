@@ -3,7 +3,7 @@ from ps_schema.registry import (
     collection_registry, CollectionSchema, FilterRef,
     FilterGroupSchema,
 )
-from actor.models import Actor, Participant, Interest
+from actor.models import Actor, Participant
 
 
 @catalog_registry.register_filter_group
@@ -22,8 +22,7 @@ class ParticipantsFilterGroup(FilterGroupSchema):
 from api.export_blocks.actor import ActorExport  # noqa: E402
 from api.export_blocks.participant import ParticipantExport  # noqa: E402
 from api.views.actor import ActorViewSet, ActorMiniListViewSet  # noqa: E402
-from api.views.note.mention_views import (  # noqa: E402
-    ParticipantViewSet, InterestViewSet)
+from api.views.note.mention_views import ParticipantViewSet  # noqa: E402
 
 
 @collection_registry.register
@@ -57,11 +56,3 @@ class ParticipantSchema(CollectionSchema):
     xls_export_class = ParticipantExport
     viewset_class = ParticipantViewSet
 
-
-@collection_registry.register
-class InterestSchema(CollectionSchema):
-    model = Interest
-    level = "secondary"
-    viewset_class = InterestViewSet
-    color = "cyan"
-    can_massive_edit = True

@@ -8,10 +8,10 @@ import ParticipantsToolbar from "~/components/dashboard/source/ParticipantsToolb
 import EventToolbar from "~/components/dashboard/event/event/EventToolbar.vue";
 import CardCommon from "~/components/dashboard/common/generic/CardCommon.vue";
 import ImpactToolbar from "~/components/dashboard/impact/impact/ImpactToolbar.vue";
-import StatusHistoryToolbar from "~/components/dashboard/project/status_history/StatusHistoryToolbar.vue";
 import DialogSearch from "~/components/dashboard/common/dialog/DialogSearch.vue";
 import DialogDelete from "~/components/dashboard/common/dialog/DialogDelete.vue";
 import ProjectCard from "~/components/dashboard/project/project/ProjectCard.vue";
+import MentionStatusCheck from "~/components/dashboard/source/MentionStatusCheck.vue";
 
 const mainStore = useMainStore()
 const { schemas } = storeToRefs(mainStore)
@@ -65,7 +65,6 @@ async function allFinished(mention_id=null, pre_data=null) {
 }
 
 const impactsRef = ref(null)
-const statusHistoryRef = ref(null)
 const eventsRef = ref(null)
 async function saveMention() {
   if (!mention.value.id)
@@ -75,7 +74,6 @@ async function saveMention() {
     participantsRef.value.validate(),
     eventsRef.value.validate(),
     impactsRef.value.validate(),
-    statusHistoryRef.value.validate(),
   ]).then(results => results.every(res => res))
   // console.log("saveMention valid", valid)
   if (!valid){
@@ -310,30 +308,27 @@ async function discardLocation(pre_item) {
             />
           </template>
         </CardCommon>
+        <MentionStatusCheck
+          v-if="mention.project_full"
+          v-model="mention"
+        />
       </v-col>
-      <ImpactToolbar
-        v-model="mention.impacts"
-        :cols="7"
-        :parent_id="mention.id"
-        :note_id="note_id"
-        ref="impactsRef"
-        class="mt-2"
-      />
-      <StatusHistoryToolbar
-        v-model="mention.status_history"
-        :parent_id="mention.id"
-        :note_id="note_id"
-        ref="statusHistoryRef"
-        class="mt-2"
-      />
       <ParticipantsToolbar
         v-model="mention.participants"
+        :cols="6"
         :parent_id="mention.id"
         :note_id="note_id"
         ref="participantsRef"
         @search-item="searchActor($event)"
         @selected-item="saveParticipant($event)"
         @discard-participant="discardParticipant"
+      />
+      <ImpactToolbar
+        v-model="mention.impacts"
+        :cols="6"
+        :parent_id="mention.id"
+        :note_id="note_id"
+        ref="impactsRef"
       />
       <EventToolbar
         v-model="mention.events"

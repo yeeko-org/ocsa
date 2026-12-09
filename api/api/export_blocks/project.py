@@ -85,6 +85,7 @@ class ProjectExport(ModelExport):
         XlsColumn("name", width=35),
         XlsColumn("alternative_names", width=25),
         XlsColumn("description", width=40),
+        XlsColumn("is_active", title="Activo"),
         Include(ProjectExpandBlock),
         Include(ConflictMiniBlock, through="conflict"),
         Include(LocationBlock),

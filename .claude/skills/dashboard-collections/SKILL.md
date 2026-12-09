@@ -10,7 +10,7 @@ description: >
 
 Los archivos llamados `{Model}{Header|Sheet|Edit|EditSimple|Card}.vue` que viven bajo `nuxt/components/dashboard/{app_label}/{snake_name}/` **se cargan por convención de nombre, nunca se importan**. La ruta se construye en tiempo de ejecución con `import()` a partir de `collection_data`, así que **ningún archivo del repo los menciona**.
 
-> **Un grep sin importadores NO significa código muerto.** Es el estado normal y esperado de estos componentes. Nunca los toques —renombrar, mover, borrar, refactorizar— sin consultar este skill y confirmar contra la tabla de sufijos de §2. En agosto de 2026 se borraron `LocationHeader.vue` y `LocationSheet.vue` por «no los importa nadie»; eran los que renderizaban toda la lista de ubicaciones.
+> **Un grep sin importadores NO significa código muerto.** Es el estado normal y esperado de estos componentes. Nunca los toques —renombrar, mover, borrar, refactorizar— sin consultar este skill y confirmar contra la tabla de sufijos de §2. Ya se borraron una vez `LocationHeader.vue` y `LocationSheet.vue` por «no los importa nadie»; eran los que renderizaban toda la lista de ubicaciones.
 
 Corolario práctico: para saber si uno de estos archivos se usa, la única prueba válida es que su nombre coincida con `{model_name}{Sufijo}` de una colección registrada en el backend (`api/{app}/catalog_schema.py`) y que esté en la carpeta `{app_label}/{snake_name}` de esa colección. Si coincide, está vivo.
 
@@ -90,7 +90,7 @@ En `PanelCommon.vue:176-200`:
 | `EditSimple` | `v-model` únicamente | ninguno |
 | `Card` | `full_main`, `title`, `note_id` | ninguno (`CardComponent.vue:34-41`) |
 
-> `is_massive_edit` está declarado como prop en ~20 componentes `{Model}Edit.vue`, pero **ningún padre se lo pasa nunca**: siempre vale `false`. La edición masiva no reutiliza el `{Model}Edit`; `MassiveEdit.vue` arma su propio formulario a partir de `collection_data.fields` y de `extra_massive_edit_fields`, y `DialogEdit.vue` lo renderiza en lugar de `EditCommon` en la rama `edit_type.key === 'massive_edit'`. La petición sale como `PATCH /{coll}/{primer_id}/massive_patch/`, decidido por `getLastId` en `store/index.js:17-19` a partir de la clave `elems_ids` del payload.
+> `is_massive_edit` está declarado como prop en ~20 componentes `{Model}Edit.vue`, pero **ningún padre se lo pasa nunca**: siempre vale `false`. La edición masiva no reutiliza el `{Model}Edit`; `MassiveEdit.vue` arma su propio formulario: los campos elegibles son los filtros de `collection_filters` que no son custom y no traen `can_massive_edit: false`, más los `extra_massive_edit_fields` (por eso un `ComponentFilter` como el estatus del proyecto nunca entra en el lote), y `DialogEdit.vue` lo renderiza en lugar de `EditCommon` en la rama `edit_type.key === 'massive_edit'`. La petición sale como `PATCH /{coll}/{primer_id}/massive_patch/`, decidido por `getLastId` en `store/index.js:17-19` a partir de la clave `elems_ids` del payload. Del lado de la API (`MassiveEdit.apply_massive`, `api/api/views/common_views.py`) un campo muchos a muchos **reemplaza** sus valores en cada registro, no los suma, y dejarlo vacío vacía el campo; por eso `MassiveEdit.vue` pide confirmación con un aviso que nombra los campos que se reemplazan y los que quedarán vacíos.
 
 ## 3. Árbol de componentes de una vista de lista
 
@@ -114,7 +114,7 @@ Los filtros del tope de cada lista se ensamblan en `cats.js` dentro de `collecti
 
 1. **`all_filters`** declarados en el `CollectionSchema` o el `CatalogSchema` del backend. Un `FilterRef` se resuelve contra `filters_dict` (los `FilterGroupSchema` registrados); un filtro custom sin `filter_name` se conserva con `is_custom: true` y `order: 12` (`cats.js:53-67`).
 2. **Grupo de categoría** — si `is_category`, se agrega el `FilterGroupSchema` que corresponde al nivel, con `forced_level` y `order: 1` (`cats.js:73-86`).
-3. **Status groups** — por cada campo relacionado con `StatusControl` se agrega el grupo enriquecido como filtro (`is_status: true`) y una opción de ordenamiento `<field_name>__order`; si el schema marca el campo como no editable, el filtro viaja con `can_massive_edit: false` (`cats.js:95-122`). Los metadatos del grupo vienen del catálogo `status_group` (modelo `StatusGroup`, docs `adr-0030`), no de un registro a mano en el front.
+3. **Status groups** — por cada campo relacionado con `StatusControl` se agrega el grupo enriquecido como filtro (`is_status: true`) y una opción de ordenamiento `<field_name>__order`; si el schema marca el campo como no editable, el filtro viaja con `can_massive_edit: false` (`cats.js:95-122`). Los metadatos del grupo vienen del catálogo `status_group` (modelo `StatusGroup`), no de un registro a mano en el front.
 
 `FiltersList.vue` despacha cada filtro a un widget según su forma:
 
@@ -124,7 +124,9 @@ Los filtros del tope de cada lista se ensamblan en `cats.js` dentro de `collecti
 | tiene `key_name` | `SelectGroup` (select jerárquico sobre los árboles D3 de `all_nodes`) |
 | tiene `component` | custom: `TripleBooleanFilter`, `RangeDates`, `UserSelect`, `OnlyByFilter`, `LocationType`, `ConflictFilter` |
 
-`StatusDetail` y `StatusChip` aceptan en `collection` el grupo enriquecido o un string en cualquiera de los dos vocabularios (`location` / `status_location`); los resuelve `composables/useStatusGroup.js`, que también exporta `statusPolicy`, la única definición de la escalera de permisos del front: superusuario, staff y editor pleno saltan `open_editor`; `is_legacy` solo lo asigna el superusuario; `open_selectable` limita a quien no es editor pleno. En Location el servidor es más estricto (exige `is_admin`) — asimetría anotada en docs `task-25`.
+Fuera del modo filtro, `GenericSelect` ofrece «Agregar» y «Gestionar», que abren un `CollectionDisplay` de la colección del propio select; el registro elegido ahí llega a `selectItem` de `SelectSubtype` o de `SelectGroup`. En un campo de valor único se asigna; en uno múltiple se **suma** a los ya elegidos, sin duplicar. `SelectGroup` solo suma cuando el registro comparte padre con los valores actuales: si es de otro padre, o el padre no se puede determinar, reemplaza la lista y el select cambia a ese padre, la misma regla con que `changeValue` vacía los hijos al cambiar el padre.
+
+`StatusDetail` y `StatusChip` aceptan en `collection` el grupo enriquecido o un string en cualquiera de los dos vocabularios (`location` / `status_location`); los resuelve `composables/useStatusGroup.js`, que también exporta `statusPolicy`, la única definición de la escalera de permisos del front: superusuario, staff y editor pleno saltan `open_editor`; `is_legacy` solo lo asigna el superusuario; `open_selectable` limita a quien no es editor pleno. En Location el servidor es más estricto (exige `is_admin`): una asimetría conocida, no una regla.
 
 Los chips de arriba controlan qué filtros están visibles (`visible_filters`); con 3 filtros o menos, `simplified_filters` colapsa la fila de chips y pone los widgets junto al buscador (`CollectionDisplay.vue:74, 208-211`). Todos los widgets escriben en el mismo ref `final_filters`.
 
@@ -139,7 +141,7 @@ Dos omisiones de m2m: en una colección `category_subtype`, las relaciones hacia
 
 Una colección que solo tiene sentido bajo su padre lleva `create_only_nested: true` en su schema (skill `manage-collections`): eso apaga el botón «Crear» de `PanelsResult` en su lista propia y **solo ahí** —el botón del modo `is_mini` de `CollectionDisplay` y las altas que monte un `{Model}Sheet` a medida no consultan la clave—, así que el alta anidada sigue viva. Hoy la usa `location`.
 
-Así el detalle de un padre muestra a sus hijos sin una línea de código por modelo. Para personalizarlo, escribe un `{Model}Sheet.vue` que haga otra cosa —`ProjectSheet`, `ActorSheet`, `ParticipantTypeSheet` y `StatusProjectSheet` montan sus propios `CollectionDisplay`.
+Así el detalle de un padre muestra a sus hijos sin una línea de código por modelo. Para personalizarlo, escribe un `{Model}Sheet.vue` que haga otra cosa —`ProjectSheet`, `ActorSheet`, `ParticipantTypeSheet`, `EventTypeSheet` y `NoteSheet` montan sus propios `CollectionDisplay`.
 
 ## 6. CRUD: colección vs categoría
 
@@ -153,7 +155,7 @@ Así el detalle de un padre muestra a sus hijos sin una línea de código por mo
 
 `create_only_nested` no toca este enrutamiento: es solo el botón (§5), y el POST sigue disponible para quien lo arme.
 
-`getLastId()` (`store/index.js:17-28`) decide POST vs PUT a partir del pk y de `is_new`, y desvía a `massive_patch/` cuando el payload trae `elems_ids`. `EditCommon` llama a `saveElement` / `deleteElement`; nunca habla con la API directamente.
+`getLastId()` (`store/index.js:17-28`) decide POST vs PUT a partir del pk y de `is_new`, y desvía a `massive_patch/` cuando el payload trae `elems_ids`. `EditCommon` llama a `saveElement` / `deleteElement`; nunca habla con la API directamente. Tras guardar, copia de la respuesta al registro abierto solo los campos que el payload marca `is_editable: false` (los que escribe el servidor, como una fecha o un estatus derivado): la respuesta completa no se copia porque el serializer de guardado de algunas colecciones anida sus relaciones distinto del detalle con que se abrió el editor.
 
 **Fusión.** `EditCommon` guarda primero el registro principal y emite `merge-items`; `PanelsResult.mergeItems` lanza entonces una fusión por registro absorbido, en secuencia y esperando cada respuesta, mientras `DialogEdit` muestra una barra con «Fusionando registro X de N…» (`merge_progress`) y queda bloqueado. Si una falla se detiene: el diálogo sigue abierto y muestra en `merge_error` qué se fusionó, qué falló y por qué (textos en `composables/merge_messages.js`); lo ya fusionado sale de la lista y de la selección, así que reintentar solo lanza lo pendiente. En una categoría cuyo registro principal tiene un status que cierra la edición (`open_editor: false`) y con un usuario que no es staff, `EditCommon.main_locked` pone el formulario en solo lectura y va directo a la fusión sin guardar el principal: el servidor solo pide permiso de borrar los absorbidos (skill `manage-collections`, «Merge») y ese guardado daría 403. `main_locked` copia en el front la regla de `IsEditorOrCreateOrRead`; si esa regla cambia en el backend, se cambia aquí también.
 

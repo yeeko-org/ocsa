@@ -35,6 +35,9 @@ Nota × proyecto. Una fila por cada proyecto mencionado en una nota.
 | `id` | integer |
 | `note_id` | integer → `source_note.id` |
 | `project_id` | integer → `project_project.id` |
+| `status_check` | text: `unanswered` (sin responder), `same` (quedó igual), `changed` (cambió), `prior` (la mención ya existía cuando se empezó a hacer la pregunta) |
+
+`status_check` guarda lo que respondió quien capturó la nota a la pregunta «¿cambió el estatus del proyecto?». Responder es opcional. El estatus mismo vive en `project_project.is_active` (ver `project.md`).
 
 Todos los eventos, afectaciones y participantes cuelgan de una mención vía `mention_id`.
 
@@ -51,18 +54,6 @@ Medios periodísticos (catálogo).
 | `order` | integer |
 
 Ejemplos: La Jornada, Reforma, Proceso.
-
-### `source_statushistory`
-
-Historial de cambios de estatus del proyecto, registrados por mención. Útil para series de tiempo de cómo ha evolucionado el proyecto según lo narrado.
-
-| Columna | Tipo |
-|---------|------|
-| `id` | integer |
-| `mention_id` | integer → `source_mention.id` |
-| `status_project_id` | text → `project_statusproject.name` |
-| `date` | date (nullable) |
-| `comments` | text |
 
 ### `source_notefile`
 
@@ -117,20 +108,6 @@ SELECT
 FROM source_note n
 LEFT JOIN source_article a ON a.note_id = n.id
 WHERE n.date >= DATE '2023-01-01'
-```
-
-### Historial de estatus de un proyecto
-
-```sql
-SELECT
-    sh.date,
-    sp.name AS estatus,
-    sh.comments
-FROM source_statushistory sh
-JOIN source_mention   m  ON m.id = sh.mention_id
-JOIN project_statusproject sp ON sp.name = sh.status_project_id
-WHERE m.project_id = 123
-ORDER BY sh.date
 ```
 
 ## Trampas frecuentes

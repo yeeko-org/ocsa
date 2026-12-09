@@ -103,8 +103,15 @@ class InpiCatalogTestCase(TestCase):
         states = sorted(IndigenousGroup.states.through.objects.values_list(
             "indigenousgroup_id", "state_id"))
         actors = list(Actor.objects.order_by("id").values_list(
-            "id", "indigenous_group_id", "comments"))
-        return groups, states, actors
+            "id", "comments"))
+        actor_groups = sorted(
+            Actor.indigenous_groups.through.objects.values_list(
+                "actor_id", "indigenousgroup_id"))
+        return groups, states, actors, actor_groups
+
+    @staticmethod
+    def group_ids(actor):
+        return list(actor.indigenous_groups.values_list("id", flat=True))
 
 
 class LoadInpiCatalogTests(InpiCatalogTestCase):
@@ -129,7 +136,8 @@ class LoadInpiCatalogTests(InpiCatalogTestCase):
             name="Mixe", status_validation=self.original)
         ayuujk = IndigenousGroup.objects.create(
             name="Ayuujk", status_validation=self.original)
-        actor = Actor.objects.create(name="Asamblea", indigenous_group=ayuujk)
+        actor = Actor.objects.create(name="Asamblea")
+        actor.indigenous_groups.add(ayuujk)
 
         self.load()
 
@@ -149,7 +157,7 @@ class LoadInpiCatalogTests(InpiCatalogTestCase):
             (ayuujk.name, ayuujk.alternative_names, ayuujk.is_official,
              ayuujk.status_validation_id), before)
         actor.refresh_from_db()
-        self.assertEqual(actor.indigenous_group_id, ayuujk.id)
+        self.assertEqual(self.group_ids(actor), [ayuujk.id])
 
     def test_el_autonimo_solo_no_se_adopta(self):
         # Sin homónimo, «Ayuujk» sigue igual y el pueblo nace aparte:
@@ -171,7 +179,8 @@ class MergeIndigenousGroupsTests(InpiCatalogTestCase):
     def test_repetir_la_fusion_no_cambia_nada(self):
         mixe = IndigenousGroup.objects.create(
             name="Mixe", status_validation=self.original)
-        actor = Actor.objects.create(name="Asamblea", indigenous_group=mixe)
+        actor = Actor.objects.create(name="Asamblea")
+        actor.indigenous_groups.add(mixe)
         IndigenousGroup.objects.create(
             name="Ayuuk", status_validation=self.original)
         self.load()  # adopta «Ayuuk»; «Mixe» queda para fusionarse
@@ -185,8 +194,7 @@ class MergeIndigenousGroupsTests(InpiCatalogTestCase):
         self.assertIn("0 fusionadas (0 borradas), 0 ya estaban", output)
         self.assertIn(
             "FALTA «Mixe» → «Ayuuk (Mixe)»: no existe la entrada", output)
-        actor.refresh_from_db()
-        self.assertEqual(actor.indigenous_group_id, official.id)
+        self.assertEqual(self.group_ids(actor), [official.id])
         # Sin actores, la absorbida se borra; su nombre, «Mixe», ya lo dice
         # el del oficial, así que no entra a los alternativos.
         self.assertFalse(IndigenousGroup.objects.filter(pk=mixe.pk).exists())
@@ -203,7 +211,8 @@ class DashboardMergeTests(InpiCatalogTestCase):
             name="Wixárika (Huichol)", alternative_names="Wixárika")
         absorbed = IndigenousGroup.objects.create(
             name="Wirrárika", alternative_names="Wixaritari, Wixárika")
-        actor = Actor.objects.create(name="Consejo", indigenous_group=absorbed)
+        actor = Actor.objects.create(name="Consejo")
+        actor.indigenous_groups.add(absorbed)
 
         merger = RecordMerger("classify.IndigenousGroup")
         merger.merge_registers(main.id, absorbed.id, delete_merge=True)
@@ -211,8 +220,7 @@ class DashboardMergeTests(InpiCatalogTestCase):
         self.assertEqual(merger.errors, [])
         main.refresh_from_db()
         self.assertEqual(main.alternative_names, "Wirrárika, Wixaritari")
-        actor.refresh_from_db()
-        self.assertEqual(actor.indigenous_group_id, main.id)
+        self.assertEqual(self.group_ids(actor), [main.id])
 
 
 class IndigenousGroupSearchTests(TestCase):

@@ -7,31 +7,21 @@ from api.permissions import IsAdminOrReadOnly, IsEditorOrCreateOrRead
 
 from work_flux.models import StatusControl
 
-from project.models import MegaprojectType, StatusProject
+from project.models import MegaprojectType
 
 from api.views.catalogs.serializers import StatusControlSerializer
 from api.views.catalogs.project_serializers import (
     MegaprojectTypeCountSerializer,
     MegaprojectTypeFullSerializer,
-    StatusProjectFullSerializer,
 )
 from .all import CatalogsView  # noqa
-from ..common_views import BaseStatusViewSet, ClickHistoryMixin
+from ..common_views import BaseStatusViewSet
 
 
 class StatusControlViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrReadOnly]
     queryset = StatusControl.objects.all()
     serializer_class = StatusControlSerializer
-
-
-class StatusProjectViewSet(ClickHistoryMixin, BaseStatusViewSet):
-    permission_classes = [IsEditorOrCreateOrRead]
-    is_mention_child = True
-    queryset = StatusProject.objects.all()\
-        .annotate(projects_count=Count('projects'))\
-        .distinct()
-    serializer_class = StatusProjectFullSerializer
 
 
 class MegaprojectTypeFilter(FilterSet):

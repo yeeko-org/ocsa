@@ -5,6 +5,7 @@ import DialogEdit from "~/components/dashboard/common/dialog/DialogEdit.vue";
 import CardComponent from "~/components/dashboard/common/CardComponent.vue";
 
 import UserSelect from "~/components/dashboard/custom_filters/UserSelect.vue";
+import ProjectActiveStatus from "~/components/dashboard/project/active_status/ProjectActiveStatus.vue";
 import { useMainStore } from "~/store/index.js";
 import { storeToRefs } from "pinia";
 
@@ -118,13 +119,6 @@ function confirmInherit() {
       required
     />
   </v-col>
-  <v-col cols="6" md="4" lg="3" class="pa-0 d-flex" :order="col_order">
-    <SelectGroup
-      v-model="full_main"
-      filter_group_name="status_projects"
-      :width="300"
-    />
-  </v-col>
   <v-col cols="12" md="6" class="pa-0 d-flex align-center" :order="col_order">
     <v-card
       variant="outlined"
@@ -139,14 +133,6 @@ function confirmInherit() {
         color="primary"
       />
     </v-card>
-    <UserSelect
-      :final_filters="full_main"
-      field="editors"
-      label="Editores"
-      readonly
-      multiple
-      chips
-    />
   </v-col>
   <v-col cols="12" md="6" class="pa-0 d-flex mb-2" :order="col_order">
     <CardCommon
@@ -160,6 +146,20 @@ function confirmInherit() {
       @delete-item="full_main.parent_project = null"
     />
   </v-col>
+  <v-col cols="12" md="8" lg="6" class="pa-0 d-flex" :order="col_order">
+    <ProjectActiveStatus v-model="full_main" />
+  </v-col>
+  <v-col cols="12" md="6" class="pa-0 d-flex align-center" :order="col_order">
+    <UserSelect
+      :final_filters="full_main"
+      field="editors"
+      label="Editores"
+      readonly
+      multiple
+      chips
+    />
+  </v-col>
+
   <DialogEdit
     v-if="conflict_collection_data"
     v-model="new_conflict_data"

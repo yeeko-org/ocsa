@@ -106,9 +106,14 @@ function openDialog(is_add=true){
 function selectItem(item){
   const elem_id = filter_collection.value.pk
   const id_value = item[elem_id]
-  main_object.value[final_subtype_field.value] = is_multiple
-    ? [id_value]
-    : id_value
+  const field_name = final_subtype_field.value
+  if (is_multiple.value) {
+    const current = main_object.value[field_name] || []
+    if (!current.includes(id_value))
+      main_object.value[field_name] = [...current, id_value]
+  }
+  else
+    main_object.value[field_name] = id_value
   loading.value = false
   dialog_add.value = false
 }
@@ -163,7 +168,7 @@ function selectItem(item){
         </v-alert>
         <CollectionDisplay
           ref="collection_display"
-          :parent_collection="filter_collection.subtype"
+          :parent_collection="filter_collection"
           @select-item="selectItem"
           :main_action="main_action"
           :init_in_edition="init_in_edition"

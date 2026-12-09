@@ -14,7 +14,6 @@ Un **actor** es una persona, comunidad, organización o institución vinculada a
 | `alternative_names` | text | Otros nombres separados por coma |
 | `parent_actor_id` | integer → `actor_actor.id` | Actor agrupador (jerarquía propia) |
 | `sector_id` | integer → `classify_sector.id` | Sector al que pertenece |
-| `indigenous_group_id` | integer → `classify_indigenousgroup.id` | Grupo indígena (si aplica) |
 | `sex` | char | Sexo cuando es persona individual |
 | `geo_reach` | char | Alcance geográfico |
 | `is_incomplete` | bool | Captura pendiente |
@@ -24,6 +23,7 @@ Un **actor** es una persona, comunidad, organización o institución vinculada a
 
 - `actor_actor_countries` (columnas `actor_id`, `country_id`): países de origen del actor. Liga con `classify_country`.
 - `actor_actor_belongs` (columnas `actor_id`, `belong_id`): etiquetas de pertenencia/vulnerabilidad. Liga con `classify_belong`.
+- `actor_actor_indigenous_groups` (columnas `actor_id`, `indigenousgroup_id`): pueblos indígenas del actor, uno o varios. Liga con `classify_indigenousgroup`.
 - `actor_actor_others_parents` (`from_actor_id`, `to_actor_id`): padres adicionales distintos del `parent_actor_id` principal.
 
 ### `actor_participant`
@@ -37,17 +37,6 @@ Una fila por cada aparición de un actor en una nota (mención).
 | `mention_id` | integer → `source_mention.id` | Nota × proyecto donde aparece |
 
 **M2M:** `actor_participant_participant_types` (`participant_id`, `participanttype_id`) liga cada participación con uno o varios **tipos de participación** (`classify_participanttype`). De ahí se deriva la *posición* del participante (a favor / en contra / neutral) vía `classify_participantgroup`.
-
-### `actor_interest`
-
-Motivos/intereses del participante en el proyecto.
-
-| Columna | Tipo |
-|---------|------|
-| `id` | integer |
-| `participant_id` | integer → `actor_participant.id` |
-| `interest_subtype_id` | integer → `classify_interestsubtype.id` |
-| `text` | text (descripción libre) |
 
 ### `actor_member`
 
@@ -66,9 +55,8 @@ Estos catálogos viven en `classify_*` y están documentados en `classify.md`. R
 - **Sector** → `classify_sector` agrupado por `classify_sectorgroup` (tipo con grupo, dos niveles).
 - **Tipos de participación** → `classify_participanttype` agrupado por `classify_participantgroup` (dos niveles). La **posición** se deriva del `position` de `classify_participanttype` (`support`, `oppose`, `neutral`, etc.).
 - **Pertenencias / vulnerabilidades** → `classify_belong` (catálogo plano).
-- **Grupo indígena** → `classify_indigenousgroup` (plano).
+- **Pueblos indígenas** → `classify_indigenousgroup` (plano), ligado al actor por `actor_actor_indigenous_groups`.
 - **Países** → `classify_country` (plano).
-- **Intereses** → `classify_interestgroup` → `classify_interesttype` → `classify_interestsubtype` (tres niveles).
 
 ## Ejemplo: actores que se oponen a proyectos de minería
 
@@ -98,4 +86,5 @@ WHERE tt.position = 'oppose'
 
 - Un actor puede tener varias filas en `actor_participant` (una por cada mención). Si se cuentan actores únicos, usar `DISTINCT` o `COUNT(DISTINCT a.id)`.
 - Un participante puede tener **varios** tipos en `actor_participant_participant_types`. Si la pregunta es "¿cuántos actores son oposición?", hay que filtrar por tipo y luego agrupar por actor, porque el mismo actor puede aparecer a la vez como opositor en una nota y como neutral en otra.
+- Un actor puede tener **varios** pueblos indígenas: unir por `actor_actor_indigenous_groups` multiplica sus filas, igual que con los tipos de participación.
 - Los `alternative_names` son texto separado por coma (un solo campo), no una tabla; para buscar por nombre, cubrir `name`, `std_name` y `alternative_names`.

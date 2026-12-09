@@ -18,9 +18,8 @@ API = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8000/api'
 CRED = ('/home/rick/dev/ibero/ocsa/docs/keys/'
         'local-dashboard-credentials.md')
 COLLS = ['note', 'article', 'project', 'conflict', 'actor', 'event',
-         'impact', 'location', 'displacement', 'status_history',
-         'participant', 'interest', 'involved', 'mention', 'note_file',
-         'project_file', 'scraped_record']
+         'impact', 'location', 'displacement', 'participant', 'involved',
+         'mention', 'note_file', 'project_file', 'scraped_record']
 
 
 def token() -> str:

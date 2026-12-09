@@ -2,6 +2,7 @@
 
 import ExtractivismIcons from "~/components/dashboard/project/ExtractivismIcons.vue";
 import TitleCommon from "~/components/dashboard/common/utils/TitleCommon.vue";
+import ActiveStatusIcon from "~/components/dashboard/project/active_status/ActiveStatusIcon.vue";
 
 const props = defineProps({
   full_main: Object,
@@ -51,6 +52,7 @@ const props = defineProps({
           chip_variant="tonal"
           :chip_size="fixed_height ? 'x-small' : 'small'"
         />
+        <ActiveStatusIcon :project="full_main" in_map class="ml-1" />
       </div>
       <div
         v-if="!from_parent_project && full_main.parent_project_full && false"

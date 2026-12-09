@@ -64,12 +64,9 @@ const main_structure = [
     snake_name: "project",
     children: [
       "project_types",
-      "status_projects",
-      "status_history"
     ]
   },
   { snake_name: "conflict" },
-  // { snake_name: "status_history" },
   {
     snake_name: "impact",
     children: [ "impact_types" ]
@@ -96,10 +93,6 @@ const main_structure = [
   {
     snake_name: "location",
     children: ["states"]
-  },
-  {
-    snake_name: "interest",
-    children: [ "interest_types" ]
   },
   {
     snake_name: "displacement",

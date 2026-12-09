@@ -1,8 +1,8 @@
 import {useMainStore} from "~/store/index.js";
 
 const init_fields = {
-  1: [ "participants", "events", "impacts", "status_history" ],
-  2: [ "locations", "involvements", "interests" ]
+  1: [ "participants", "events", "impacts" ],
+  2: [ "locations", "involvements" ]
 }
 
 const full_fields = ['project_full', 'actor_full']

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from actor.models import Actor, Participant, Interest
+from actor.models import Actor, Participant
 from event.models import Event
 from project.models import Conflict
 from space_time.models import Location, State, Municipality, Locality
@@ -121,13 +121,6 @@ class EventSerializer(serializers.ModelSerializer):
         fields = ['id', 'event_type', 'description', 'purpose']
 
 
-class InterestFullSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Interest
-        fields = '__all__'
-
-
 class ActorFullSerializer(ActorBasicSerializer):
 
     class Meta:
@@ -145,14 +138,10 @@ class ActorFullSerializer(ActorBasicSerializer):
 
 class ParticipantFullSerializer(serializers.ModelSerializer):
     actor_full = ActorFullSerializer(read_only=True, source='actor')
-    interests = InterestFullSerializer(many=True, read_only=True)
+
     class Meta:
         model = Participant
         fields = '__all__'
-
-
-class ParticipantInterestFullSerializer(ParticipantSerializer):
-    interests = InterestFullSerializer(many=True, read_only=True)
 
 
 class ConflictSerializer(ConditionalFieldsMixin):

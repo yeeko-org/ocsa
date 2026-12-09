@@ -3,7 +3,6 @@
 import ToolbarCommon from "~/components/dashboard/capture/ToolbarCommon.vue";
 import CardCommon from "~/components/dashboard/common/generic/CardCommon.vue";
 import DisplayGroup from "~/components/dashboard/common/select/DisplayGroup.vue";
-import DescriptionIcon from "~/components/dashboard/common/utils/DescriptionIcon.vue";
 
 const props = defineProps({
   parent_id: Number,
@@ -13,7 +12,14 @@ const props = defineProps({
 const participants = defineModel({type: Array, required: true})
 
 const mainToolbarRef = ref(null)
-const secondToolbarRef = ref(null)
+
+// Only a participant's own detail brings its involvements; in a mention
+// the second column would stay empty.
+const with_involvements = computed(() =>
+  participants.value.some(item => item.involvements))
+
+// Provided by NoteSheet; outside a note there is no precapture to show.
+const note_open_editor = inject('note-open-editor', computed(() => false))
 
 const emits = defineEmits([
   'selected-item', 'search-item', 'edited-item', 'discard-participant'])
@@ -22,8 +28,16 @@ defineExpose({ resetInitialData, validate })
 function resetInitialData(){
   if (mainToolbarRef.value)
     mainToolbarRef.value.resetInitialData()
-  if (secondToolbarRef.value)
-    secondToolbarRef.value.resetInitialData()
+}
+
+// The AI's free text helps whoever validates; it is never captured. A
+// pending pre item carries it itself, an accepted one in its `pre_data`.
+function aiText(item){
+  if (!note_open_editor.value || item.discarded === true)
+    return ''
+  if (item.id)
+    return item.pre_data?.interest_text || ''
+  return item.path ? item.interest_text || '' : ''
 }
 
 function validate(){
@@ -42,8 +56,7 @@ function validate(){
     :note_id="note_id"
     filter_group_name="participant_types"
     child_relation_name="participant"
-    two_columns
-    :additional_fields="{'interests': []}"
+    :two_columns="with_involvements"
     color="blue"
     special_multiple
     emit_add
@@ -71,37 +84,20 @@ function validate(){
         @discard-item="emits('discard-participant', [item, index])"
       />
     </template>
-    <template #second-column="{ item, second_index }">
-      <ToolbarCommon
-        ref="secondToolbarRef"
-        v-model="participants[second_index].interests"
-        main_collection_name="participant"
-        filter_group_name="interest_types"
-        child_relation_name="interest"
-        required_full_category
-        :note_id="note_id"
-        :parent_id="item.id"
-        second_level
-        color="cyan"
+    <template #rows="{ item }">
+      <div
+        v-if="aiText(item)"
+        class="d-flex align-start ga-1 text-body-small text-medium-emphasis"
       >
-        <template #rows="{ item }">
-          <div class="d-flex align-start">
-            <v-textarea
-              v-model="item.text"
-              label="Descripción del interés"
-              variant="outlined"
-              class="mr-8"
-              density="compact"
-              rows="1"
-              auto-grow
-            ></v-textarea>
-            <DescriptionIcon
-              :description="item.text"
-              icon_size="large"
-            />
-          </div>
-        </template>
-      </ToolbarCommon>
+        <v-icon icon="wand_shine" size="small" class="mt-n1"/>
+
+        <span>
+          <span class="font-weight-bold">Descripción IA:</span>
+          {{ aiText(item) }}
+        </span>
+      </div>
+    </template>
+    <template #second-column="{ item, second_index }">
       <ToolbarCommon
         v-if="participants[second_index].involvements"
         v-model="participants[second_index].involvements"

@@ -4,10 +4,10 @@ from ps_schema.registry import (
     FilterGroupSchema,
 )
 from project.models import (
-    ExtractivismType, StatusProject, MegaprojectType,
+    ExtractivismType, MegaprojectType,
     Project, ProjectFile, Conflict,
 )
-from api.views.catalogs import StatusProjectViewSet, MegaprojectTypeViewSet
+from api.views.catalogs import MegaprojectTypeViewSet
 
 
 @catalog_registry.register
@@ -18,18 +18,6 @@ class ExtractivismTypeSchema(CatalogSchema):
     permission = "admin"
     count_fields = {"megaproject_types_count": "megaproject_types"}
     sort_fields = ['count', {'count': 'Cantidad de proyectos'}]
-
-
-@catalog_registry.register
-class StatusProjectSchema(CatalogSchema):
-    model = StatusProject
-    level = "category_subtype"
-    open_insertion = True
-    can_merge = True
-    cat_params = {"select_component": "autocomplete"}
-    viewset_class = StatusProjectViewSet
-    filter_group_key = "status_projects"
-    filter_group_addl_config = {"subtype_is_autocomplete": True}
 
 
 @catalog_registry.register
@@ -76,12 +64,23 @@ class ProjectSchema(CollectionSchema):
     can_massive_edit = True
     xls_export_class = ProjectExport
     extra_massive_edit_fields = ["conflict"]
-    # status_location se deriva del mínimo de sus ubicaciones (adr-0027)
-    read_only_fields = ["status_location"]
+    # status_location se deriva del mínimo de sus ubicaciones (adr-0027);
+    # la fecha y el registro del estatus los pone el servidor
+    read_only_fields = [
+        "status_location", "status_updated_at", "status_log"]
     all_filters = [
         FilterRef("project_types", can_massive_edit=True),
         FilterRef("states"),
-        FilterRef("status_projects", hidden=True),
+        ComponentFilter(
+            title="Estatus del proyecto", field="active_state",
+            component="OnlyByFilter", hidden=True,
+            custom_options=[
+                {"plural_name": "Activos", "value": "active"},
+                {"plural_name": "Inactivos", "value": "inactive"},
+                {"plural_name": "Sin estatus", "value": "unset",
+                 "description": "Nadie ha marcado todavía si el "
+                                "proyecto está activo o no."},
+            ]),
         FilterRef("impact_types", hidden=True),
         FilterRef("event_types", hidden=True),
         ComponentFilter(

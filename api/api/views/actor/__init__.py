@@ -24,12 +24,6 @@ class ActorFilter(FilterSet):
 
     sector_group = NumberFilter(
         field_name='sector__sector_group', lookup_expr='exact')
-    interest_group = NumberFilter(
-        field_name='participants__interests__interest_type__group',
-        lookup_expr='exact')
-    interest_type = NumberFilter(
-        field_name='participants__interests__interest_type',
-        lookup_expr='exact')
     participant_type = NumberFilter(
         field_name='participants__participant_types', lookup_expr='exact')
     participant_group = NumberFilter(
@@ -43,12 +37,13 @@ class ActorFilter(FilterSet):
         lookup_expr='exact')
     belong = CharFilter(field_name='belongs', lookup_expr='exact')
     country = NumberFilter(field_name='countries', lookup_expr='exact')
+    indigenous_group = NumberFilter(
+        field_name='indigenous_groups', lookup_expr='exact')
 
     class Meta:
         model = Actor
         fields = {
             'sector': ['exact'],
-            'indigenous_group': ['exact'],
             # 'belongs': ['exact'],
             'network_seq': ['exact'],
             'status_validation': ['exact'],

@@ -11,7 +11,7 @@ class ImpactConfig(AppConfig):
         import impact.catalog_schema  # noqa — triggers @catalog_registry.register
         from .initial_data import InitialImpactGroups
         _ready = super().ready()
-        valid_commands = ["migrate_initial_data", "migrate_classify"]
+        valid_commands = ["migrate_initial_data"]
         if any([command in sys.argv for command in valid_commands]):
             print('Cargando datos iniciales de impactos...')
             InitialImpactGroups()

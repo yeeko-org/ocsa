@@ -59,37 +59,18 @@ CREATE EXTENSION IF NOT EXISTS unaccent;
 ```
 
 
-Los datos de ubicación tienen que cargarse primero antes de las migraciones de datos
-
-Órden de ejecución de migración de datos:
+Orden de carga en una base nueva:
 
 python manage.py migrate
 python manage.py migrate_initial_data  # solo crea los StatusControl (y StatusGroup) que faltan; las filas existentes no se tocan
-
-(OPCIONAL) Migrar los usuarios de la base de datos de producción
-
 python manage.py migrate_ps_schemas
 
 python manage.py load_states_data
 python manage.py load_municipios
 python manage.py load_localidades
 python manage.py load_geometries
-python manage.py migrate_ubicaciones
-python manage.py migrate_notas
-python manage.py migrate_proyectos
-python manage.py migrate_classify
-python manage.py migrate_events
-python manage.py migrate_afectaciones
-python manage.py migrate_opositores_participation
-python manage.py migrate_proyectos_status
-python manage.py migrate_legacy_users
 
-python manage.py migrate_coordinates /path/
-python manage.py migrate_project_files --source /path/ --output migrate_project_files_exit.json
-python manage.py migrate_note_files --source /path/ --output migrate_note_files_exit.json
-
-python manage.py datum_recovery
-python manage.py post_legal_resources
+La migración de los datos de la plataforma anterior ya corrió y no se vuelve a correr: sus scripts quedan como archivo muerto en `legacy_migration/` (ver su README).
 
 
 ## Correr el servidor localmente
@@ -114,8 +95,10 @@ python manage.py runserver
 ### Ayudas adicionales:
 ID a partir del cual son borradores: 3915
 
-from source.models.models import Note
+```python
+from source.models import Note
 Note.objects.filter(id__gte=3915).update(status_register='created')
+```
 
 
 ## Empaquetar `research/r_queries/` para entrega

@@ -1,4 +1,7 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import DEFERRED
+from django.utils import timezone
 # from space_time.models import Location
 from core.storages import select_docs_storage
 from work_flux.models import StatusControl, CommentsMixin
@@ -36,14 +39,6 @@ class MegaprojectType(CatalogType):
         verbose_name_plural = 'Tipos de Megaproyecto'
 
 
-class StatusProject(CatalogType):
-
-    class Meta:
-        ordering = ["order", "name"]
-        verbose_name = 'Estatus del Proyecto'
-        verbose_name_plural = 'Estatus de proyectos'
-
-
 class Conflict(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
@@ -57,6 +52,11 @@ class Conflict(models.Model):
     class Meta:
         verbose_name = 'Conflicto Socioambiental'
         verbose_name_plural = 'Conflictos Socioambientales'
+
+
+IS_ACTIVE_LOCKED_MSG = (
+    'El estatus del proyecto ya está definido: puede cambiar entre activo '
+    'e inactivo, pero no volver a quedar sin estatus.')
 
 
 class Project(CommentsMixin):
@@ -82,9 +82,17 @@ class Project(CommentsMixin):
         MegaprojectType, on_delete=models.CASCADE, blank=True, null=True,
         related_name='projects')
     is_grouper = models.BooleanField(default=False)
-    status_project = models.ForeignKey(
-        StatusProject, on_delete=models.CASCADE, blank=True, null=True,
-        related_name='projects')
+    # Nulo = nadie lo ha revisado todavía.
+    is_active = models.BooleanField(
+        blank=True, null=True, verbose_name='Está activo')
+    status_updated_at = models.DateField(
+        blank=True, null=True, editable=False,
+        verbose_name='Última actualización del estatus')
+    # Volcado único del estatus anterior a `is_active`, solo como referencia
+    # para la primera revisión manual; nunca se le agrega nada.
+    status_log = models.JSONField(
+        default=dict, blank=True, editable=False,
+        verbose_name='Estatus anteriores (referencia)')
     status_validation = models.ForeignKey(
         StatusControl, on_delete=models.CASCADE, blank=True, null=True,
         related_name='project_register')
@@ -98,16 +106,49 @@ class Project(CommentsMixin):
     status_location_id: str | None
     locations: models.QuerySet["Location"]
 
-    def get_last_status_project(self, save=False):
-        from source.models import StatusHistory
-        last_status_history = StatusHistory.objects\
-            .filter(mention__project=self).order_by('date').last()
-        if last_status_history:
-            self.status_project = last_status_history.status_project
-            if save:
-                self.save()
-            return self.status_project
-        return None
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        instance = super().from_db(db, field_names, values)
+        instance._loaded_is_active = instance.__dict__.get(
+            'is_active', DEFERRED)
+        return instance
+
+    def loaded_is_active(self) -> bool | None:
+        previous = getattr(self, '_loaded_is_active', None)
+        if previous is DEFERRED:
+            previous = Project.objects.filter(pk=self.pk)\
+                .values_list('is_active', flat=True).first()
+        return previous
+
+    def clears_is_active(self, value: bool | None) -> bool:
+        """Una vez revisado, el proyecto ya no vuelve a «sin estatus»: la
+        UI no lo permite y el servidor lo rechaza por cualquier camino."""
+        return value is None and self.loaded_is_active() is not None
+
+    def clean(self):
+        super().clean()
+        if self.clears_is_active(self.is_active):
+            raise ValidationError({'is_active': IS_ACTIVE_LOCKED_MSG})
+
+    def touch_status_date(self, update_fields=None):
+        """La fecha del estatus la pone el servidor cuando cambia
+        `is_active`; nadie la edita a mano. Un `.update()` (la edición
+        masiva) se lo salta: por eso `is_active` no es editable en lote."""
+        if update_fields is not None and 'is_active' not in update_fields:
+            return update_fields
+        if self.is_active == self.loaded_is_active():
+            return update_fields
+        self.status_updated_at = timezone.localdate()
+        if update_fields is not None:
+            update_fields = {*update_fields, 'status_updated_at'}
+        return update_fields
+
+    def save(self, *args, **kwargs):
+        update_fields = self.touch_status_date(kwargs.get('update_fields'))
+        if update_fields is not None:
+            kwargs['update_fields'] = update_fields
+        super().save(*args, **kwargs)
+        self._loaded_is_active = self.is_active
 
     @property
     def first_location(self):

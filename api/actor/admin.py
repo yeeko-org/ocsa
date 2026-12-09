@@ -17,4 +17,4 @@ class OriginReferenceAdmin(admin.ModelAdmin):
 class ActorAdmin(admin.ModelAdmin):
     list_display = ('name', 'alternative_names', 'parent_actor', 'sector')
     search_fields = ('name', 'alternative_names')
-    list_filter = ('sector__sector_group', 'countries', 'indigenous_group')
+    list_filter = ('sector__sector_group', 'countries', 'indigenous_groups')

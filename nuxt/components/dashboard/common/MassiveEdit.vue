@@ -51,19 +51,27 @@ const available_fields = computed(() => {
   return massive_fields
 })
 
+// The confirmation names each field as its chip does.
+const fieldLabel = field => field.short_name || field.name
+
+const all_levels = [
+    'category_group',
+    'category_type',
+    'category_subtype',
+]
+
+function filterModels(filter_box) {
+  return all_levels.reduce((acc, level) => {
+    if (filter_box[level])
+      acc.push(filter_box[level])
+    return acc
+  }, [])
+}
+
 const merged_params = computed(() => {
   let params = {}
-  const all_levels = [
-      'category_group',
-      'category_type',
-      'category_subtype',
-  ]
   visible_filters.value.forEach(filter_box => {
-    let models = all_levels.reduce((acc, level) => {
-      if (filter_box[level])
-        acc.push(filter_box[level])
-      return acc
-    }, [])
+    const models = filterModels(filter_box)
     final_collection_data.value.fields.forEach(field => {
       if (!field.related_snake_name || field.relation_type === 'one_to_many')
         return
@@ -83,6 +91,54 @@ const merged_params = computed(() => {
   return params
 })
 
+// The API replaces many-to-many values on every record instead of adding
+// to them, so the user has to see which fields will lose their content.
+const replaced_fields = computed(() => {
+  const fields = final_collection_data.value.fields
+  const is_m2m = field => field?.relation_type === 'many_to_many'
+  const has_value = field => {
+    const value = full_main.value[field.name]
+    return Array.isArray(value) ? value.length > 0 : !!value
+  }
+  const replaced = []
+  visible_filters.value.forEach(filter_box => {
+    const models = filterModels(filter_box)
+    const m2m_fields = fields.filter(field =>
+      is_m2m(field) && models.includes(field.related_snake_name))
+    if (m2m_fields.length)
+      replaced.push({
+        label: fieldLabel(filter_box),
+        empty: !m2m_fields.some(has_value),
+      })
+  })
+  active_fields.value.forEach(field_name => {
+    if (!extra_fields.value.includes(field_name)) return
+    const field = fields.find(f => f.name === field_name)
+    if (is_m2m(field))
+      replaced.push({label: fieldLabel(field), empty: !has_value(field)})
+  })
+  return replaced
+})
+
+const records_text = computed(() => {
+  const count = props.ids_to_edit?.length || 0
+  return `Se editarán ${count} ${count === 1 ? 'registro' : 'registros'}`
+})
+
+const confirm_visible = ref(false)
+
+function requestSave() {
+  if (replaced_fields.value.length)
+    confirm_visible.value = true
+  else
+    sendMassiveEdit()
+}
+
+async function confirmSave() {
+  await sendMassiveEdit()
+  confirm_visible.value = false
+}
+
 const full_related = ref({})
 
 function selectItem(field, item) {
@@ -95,7 +151,7 @@ function sendMassiveEdit() {
   saving.value = true
   const final_params = {...merged_params.value, elems_ids: props.ids_to_edit}
   // console.log("final_params", final_params)
-  saveElement(final_collection_data.value, final_params).then((res) => {
+  return saveElement(final_collection_data.value, final_params).then((res) => {
     // console.log("res", res)
     saving.value = false
     active_fields.value = []
@@ -131,7 +187,7 @@ function sendMassiveEdit() {
             class="mb-4"
 
           >
-            {{ field.short_name || field.name }}
+            {{ fieldLabel(field) }}
           </v-chip>
         </div>
         <template
@@ -181,11 +237,60 @@ function sendMassiveEdit() {
         color="accent"
         variant="elevated"
         :loading="saving"
-        @click="sendMassiveEdit"
+        @click="requestSave"
       >
         Guardar cambios
       </v-btn>
     </v-card-actions>
+    <v-dialog
+      v-model="confirm_visible"
+      max-width="500"
+    >
+      <v-card>
+        <v-card-title>
+          ¿Confirmas la edición masiva?
+        </v-card-title>
+        <v-card-subtitle>
+          {{ records_text }}
+        </v-card-subtitle>
+        <v-card-text>
+          <v-alert
+            type="warning"
+            variant="tonal"
+          >
+            <div class="font-weight-bold mb-1">
+              Se reemplazará lo que ya tiene cada registro en:
+            </div>
+            <ul class="ml-4">
+              <li
+                v-for="item in replaced_fields"
+                :key="item.label"
+              >
+                {{ item.label }}{{ item.empty ? ': quedará vacío' : '' }}
+              </li>
+            </ul>
+          </v-alert>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn
+            color="accent"
+            variant="outlined"
+            @click="confirm_visible = false"
+          >
+            Cancelar
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="accent"
+            variant="elevated"
+            :loading="saving"
+            @click="confirmSave"
+          >
+            Sí, reemplazar
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-card>
 </template>
 

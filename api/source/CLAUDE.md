@@ -26,7 +26,7 @@ Diagnostics: `python source/scraper/scraper_access_test.py [YYYY/MM/DD]` (Jornad
 
 ## Attachment regeneration — gotchas
 
-`python manage.py regenerate_note_files --mode reforma|backfill|all [--ids] [--limit] [--dry-run]` covers both universes of task-42. It relies on `source/attachment/generate_attachment()`, so **it requires an `Article` linked to the note**: without one there is nowhere to get the folio or the date from, and the note is skipped with the reason reported (no content is invented).
+`python manage.py regenerate_note_files --mode reforma|backfill|all [--ids] [--limit] [--dry-run]` covers two disjoint sets of notes: Reforma notes whose only attachment is the auto-generated section front page (`reforma`, regenerated with `replace=True`) and notes with no attachment at all (`backfill`). It relies on `source/attachment/generate_attachment()`, so **it requires an `Article` linked to the note**: without one there is nowhere to get the folio or the date from, and the note is skipped with the reason reported (no content is invented).
 
 **The generator does not reach most of the Reforma universe.** Of the notes whose only attachment is the auto-generated front page, more than half have no `Article` — they are manual captures or notes older than the scraping. Those are out of the command's reach by design; a manual capture with a Jornada or Reforma `link` can gain its `Article` with «Traer información del enlace» (`source/note_from_link.py`), and from there the command does reach it.
 
@@ -45,23 +45,25 @@ ScrapedRecord        ← scraping batch (source + date range)
 Article
   ├── criteria / certainty_degree          ← 1st-pass scoring (>100 passes)
   ├── second_criteria / second_certainty_degree ← 2nd-pass scoring (>100 passes)
-  └── pre_capture                          ← JSON with AI-extracted mentions
+  ├── pre_capture                          ← JSON with AI-extracted mentions (raw)
+  └── pre_capture_meta                     ← per run: prompt name and version, model, token usage, date; null on runs older than the field
 
 Article → Note                             ← editorial conversion
 Note(link) → Article                       ← note by link: reverse path, the Note exists before the Article (`source/note_from_link.py`)
 Note
-  ├── pre_mentions    ← initial copy of the pre_capture JSON
+  ├── pre_mentions    ← the pre_capture JSON hydrated to Django ids
   ├── frozen_pre_capture ← if True, blocks re-processing
   └── mentions[]      ← confirmed mentions (one per project in the note)
 
 Mention (note × project)
-  ├── StatusHistory[]
+  ├── status_check   ← answer to the project-status question (unanswered / same / changed / prior)
   ├── Impact[]
   ├── Participant[]  →  Actor
-  │     └── Interest[]
   └── Event[]
         └── Involved[]  →  Participant
 ```
+
+Each pre-captured actor carries the AI's free-text `interest_text` (raw in `pre_capture`, per participant in `pre_mentions`) — semantics in the `ocs-entities` skill (`references/actor.md`). The project status itself is `Project.is_active`; `status_check` only records what the capturer answered — semantics in the `ocs-entities` skill (`references/project.md`).
 
 ---
 
@@ -76,9 +78,9 @@ The four flows inherit from `BaseCriteriaManager` (`source/criteria/__init__.py`
 | `ReclassifyLegalManager` | `manage.py reclassify_legal_events` |
 | `First`/`Second`/`PreCaptureManager` via `note_from_link.run_gemini_chain` | the note-by-link thread: calls `build_gemini_request()` + `get_ai_criteria()` directly, only for the passes the article is missing (never overwrites what the batch computed) |
 
-One trap: `first`/`second` emit the subtitle unnumbered (`adr-0011`) because their schema bounds references to `ge=1` and a `[0]` breaks validation. `pdf_import/clean.py` and `source/link_match.py` (`LinkMatcher`, link → print-title matching) stay outside the contract on purpose.
+One trap: `first`/`second` emit the subtitle unnumbered because their schema bounds references to `ge=1` and a `[0]` breaks validation. `pdf_import/clean.py` and `source/link_match.py` (`LinkMatcher`, link → print-title matching) stay outside the contract on purpose.
 
-The note-by-link thread (`pipeline_thread`) closes its connection with `connections.close_all()` in the `finally`; the commented-out `connection.close()` in `api/api/views/scraping/views.py` stays as is (`adr-0002`).
+The note-by-link thread (`pipeline_thread`) closes its connection with `connections.close_all()` in the `finally`; the commented-out `connection.close()` in `api/api/views/scraping/views.py` stays as is.
 
 ---
 

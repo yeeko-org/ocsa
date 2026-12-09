@@ -54,14 +54,14 @@ dbDisconnect(con)
 
 | Busco información sobre… | Archivo |
 |--------------------------|---------|
-| Actores, participantes, intereses, membresías | `references/actor.md` |
-| Megaproyectos, conflictos, tipos de extractivismo | `references/project.md` |
+| Actores, participantes, membresías | `references/actor.md` |
+| Megaproyectos, conflictos, tipos de extractivismo, estatus activo/inactivo | `references/project.md` |
 | Eventos (violencias, acciones colectivas, mecanismos legales) | `references/event.md` |
 | Afectaciones sociales y ecológicas | `references/impact.md` |
 | Desplazamiento forzado | `references/df.md` |
 | Ubicaciones geográficas (estado, municipio, localidad) | `references/space_time.md` |
-| Catálogos transversales (sector, país, grupo indígena, posición) | `references/classify.md` |
-| Notas, menciones, artículos, historial de estatus | `references/source.md` |
+| Catálogos transversales (sector, país, pueblo indígena, posición) | `references/classify.md` |
+| Notas, menciones, artículos, revisión del estatus por mención | `references/source.md` |
 
 ## Caminos de JOIN más comunes
 
@@ -180,9 +180,8 @@ Muchos catálogos del sistema se organizan en jerarquías de **grupo → tipo �
 | Proyectos (extractivismo) | — | `project_extractivismtype` | `project_megaprojecttype` |
 | Participación | `classify_participantgroup` | `classify_participanttype` | — |
 | Sectores (de actores) | `classify_sectorgroup` | `classify_sector` | — |
-| Intereses | `classify_interestgroup` | `classify_interesttype` | `classify_interestsubtype` |
 
-Catálogos planos, sin jerarquía: `project_statusproject`, `project_conflict`, `classify_country`, `classify_indigenousgroup`, `classify_belong`, `event_purpose`, `event_involvedrole`, `df_dimension`, `df_populationsize`, `df_temporality`, `source_source`, `source_discardedreason`.
+Catálogos planos, sin jerarquía: `project_conflict`, `classify_country`, `classify_indigenousgroup`, `classify_belong`, `event_purpose`, `event_involvedrole`, `df_dimension`, `df_populationsize`, `df_temporality`, `source_source`, `source_discardedreason`.
 
 ### Sobre el filtro de validación en catálogos
 

@@ -123,7 +123,7 @@ export function useSaveElements() {
 
     one_to_many_fields.forEach(field => {
       if (!normal_save.value){
-        const is_actor = ['participants', 'interests'].includes(field.name)
+        const is_actor = field.name === 'participants'
         if (first_special.value && !is_actor)
           return
         if (!first_special.value && is_actor)

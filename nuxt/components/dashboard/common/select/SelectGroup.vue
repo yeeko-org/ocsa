@@ -378,6 +378,20 @@ function openDialog(level_name, is_add=true){
   })
 }
 
+function parentNodeId(level, value){
+  const node = filter_node.value.find(d => d.id === `${level}_${value}`)
+  return node?.parent?.id || null
+}
+
+function shareParent(level, values, elem_id){
+  // An undetermined parent counts as a different one: replacing the list
+  // can never leave it mixing parents, appending could.
+  const new_parent = parentNodeId(level, elem_id)
+  if (!new_parent)
+    return false
+  return values.every(value => parentNodeId(level, value) === new_parent)
+}
+
 function selectItem(item){
   // console.log("item", item)
   // console.log("level_dialog", level_dialog.value)
@@ -386,10 +400,19 @@ function selectItem(item){
   const elem_id = item.id || item.key_name
   Object.entries(level_names.value).forEach(([level, cat_name]) => {
     const [is_multiple, new_cat_name] = isLevelMultiple(level, cat_name)
-    if (level === level_dialog.value)
-      main_object.value[new_cat_name] = is_multiple
-        ? [elem_id]
-        : elem_id
+    if (level === level_dialog.value) {
+      if (is_multiple) {
+        // A record from another parent switches the select to that parent,
+        // as changeValue does when the parent changes.
+        const current = main_object.value[new_cat_name] || []
+        if (!shareParent(level, current, elem_id))
+          main_object.value[new_cat_name] = [elem_id]
+        else if (!current.includes(elem_id))
+          main_object.value[new_cat_name] = [...current, elem_id]
+      }
+      else
+        main_object.value[new_cat_name] = elem_id
+    }
     else
       main_object.value[new_cat_name] = is_multiple
         ? []

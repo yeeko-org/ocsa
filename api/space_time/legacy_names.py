@@ -18,7 +18,7 @@ from collections import namedtuple
 
 from rapidfuzz import fuzz, process
 
-from actor.migrate.common import text_normalizer
+from utils.universal import text_normalizer
 from space_time.geolocate import without_placeholders
 from space_time.models import Locality, Municipality
 

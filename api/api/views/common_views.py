@@ -2,6 +2,7 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.db import transaction
 from django_filters.rest_framework import DjangoFilterBackend
 from django_filters import FilterSet, CharFilter
 from api.pagination import CustomPagination
@@ -177,16 +178,28 @@ class MassiveEdit(viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
+        model = self.get_queryset().model
+        m2m_names = {f.name for f in model._meta.many_to_many}
         update_data = {}
-        # for field in self.massive_fields:
+        m2m_data = {}
         for field in data:
-            update_data[field] = data[field]
+            if field in m2m_names:
+                m2m_data[field] = data[field]
+            else:
+                update_data[field] = data[field]
 
         # Se congelan los ids: si el lote mueve el status, volver a
         # evaluar el queryset filtrado dejaría fuera lo recién guardado.
         ids = self.editable_ids(request, elements_ids)
-        self.get_queryset().filter(id__in=ids).update(**update_data)
-        self.after_massive_update(ids, update_data)
+        with transaction.atomic():
+            if update_data:
+                self.get_queryset().filter(id__in=ids).update(**update_data)
+            # `.update()` rechaza los M2M: se reemplazan registro por
+            # registro, igual que un FK queda con el valor elegido.
+            for element in model.objects.filter(id__in=ids):
+                for field, values in m2m_data.items():
+                    getattr(element, field).set(values)
+        self.after_massive_update(ids, {**update_data, **m2m_data})
 
         elements = self.get_queryset().filter(id__in=ids)
         list_serializer = self.get_serializer(elements, many=True)

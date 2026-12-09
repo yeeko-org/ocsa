@@ -4,16 +4,14 @@ Persona, comunidad u organización con relación directa y explícita con un pro
 
 ## Modelos principales
 
-- **`actor.Actor`** — registro permanente y reutilizable. Campos clave: `name`, `sector` (FK), `belongs` (M2M → Belong), `indigenous_group` (FK), `parent_actor` (FK a sí mismo), `geo_reach`.
+- **`actor.Actor`** — registro permanente y reutilizable. Campos clave: `name`, `sector` (FK), `belongs` (M2M → Belong), `indigenous_groups` (M2M → IndigenousGroup), `parent_actor` (FK a sí mismo), `geo_reach`.
 - **`actor.Participant`** — vínculo entre un `Actor` y una `Mention`. Un mismo actor puede participar en múltiples menciones con distintas posiciones. Tiene `participant_types` (M2M → ParticipantType).
-- **`actor.Interest`** — interés específico del participante en esa mención. Campos: `text` (descripción libre), `interest_subtype` (FK, opcional).
+- El interés del participante en el proyecto no es un dato capturado: solo existe el texto libre `interest_text` que propone la IA en la precaptura (crudo en `Article.pre_capture`, hidratado por participante en `Note.pre_mentions`), que el dashboard muestra de solo lectura a quien valida mientras el status de la nota tenga `open_editor`, es decir, mientras no esté aprobada (`ParticipantsToolbar.vue::aiText`). Nunca se guarda en `Participant`.
 - **`actor.Member`** — relación entre un actor individual y uno colectivo(`actor_individual`, `actor_collective`, `membership_type`).
 
 ## Catálogos vinculados a Participant:
 
 **`ParticipantGroup`** / **`ParticipantType`** (modelos propios en `classify/models.py`, dos niveles) — clasifican el tipo de participación en el proyecto. La fuente canónica de la postura es el grupo: el índice de actores del mapa público (`api/api/views/map/index_builder.py`) la lee de `participant_group_id` (`oppose → 1`, `neutral → 2`, `support → 3`). `ParticipantType.position` (choices `POSITION_CHOICES`) existe pero no es canónico. Está decidido sacar la postura de los grupos; si va en la participación o en cada par participación-tipo sigue abierto. Mientras no se implemente, vale el grupo.
-
-**`InterestGroup`** / **`InterestType`** / **`InterestSubtype`** — jerarquía de tres niveles para clasificar el tipo de interés del participante en el proyecto.
 
 ## Catálogos vinculados al Actor:
 

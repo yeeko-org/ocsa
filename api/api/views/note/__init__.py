@@ -43,7 +43,6 @@ class NoteViewSet(ClickHistoryMixin, ActionFileMixin, viewsets.ModelViewSet):
             'mentions__impacts',
             'mentions__participants',
             'mentions__participants__actor',
-            'mentions__participants__interests',
             'mentions__events',
     )
 
@@ -74,7 +73,6 @@ class NoteViewSet(ClickHistoryMixin, ActionFileMixin, viewsets.ModelViewSet):
             'mentions__project__conflict',
             'mentions__project__parent_project',
             'mentions__events__involvements',
-            'mentions__status_history',
             'articles',
         ) if is_full else queryset
         return queryset

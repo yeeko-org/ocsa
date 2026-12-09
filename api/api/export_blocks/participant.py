@@ -10,7 +10,7 @@ from typing import Any
 
 from actor.models import Participant
 from api.export_blocks.actor import ActorBlock
-from api.export_blocks.conditions import expand_project, is_authenticated
+from api.export_blocks.conditions import expand_project
 from api.export_blocks.event import EventBlock
 from api.export_blocks.location import LocationBlock, ProjectLocationBlock
 from api.export_blocks.mention import MentionBlock
@@ -23,12 +23,11 @@ class ParticipantBlock(ModelExport):
     """Columnas base de Participant, reutilizable vía Include.
 
     Incluye datos del actor embebidos (ActorBlock through="actor")
-    y campos M2M de tipos de participación e intereses resueltos
-    con CollectColumn.
+    y los tipos de participación resueltos con CollectColumn.
 
     Infiere automáticamente:
       select_related: actor → (delegado a ActorBlock)
-      prefetch_related: participant_types, interests
+      prefetch_related: participant_types
     """
 
     model = Participant
@@ -44,31 +43,6 @@ class ParticipantBlock(ModelExport):
             "participant_types", "name",
             title="Tipos de participación",
             width=20,
-        ),
-        CollectColumn(
-            "interests__interest_subtype__interest_type__interest_group",
-            "name",
-            title="Grupo de interés",
-            width=30,
-            condition=is_authenticated,
-        ),
-        CollectColumn(
-            "interests__interest_subtype"
-            "__interest_type", "name",
-            title="Tipo de interés",
-            width=30,
-            condition=is_authenticated,
-        ),
-        CollectColumn(
-            "interests__interest_subtype", "name",
-            title="Subtipo de interés",
-            width=30,
-            condition=is_authenticated,
-        ),
-        CollectColumn(
-            "interests", "text",
-            title="Descripción del interés",
-            width=40,
         ),
     ]
 

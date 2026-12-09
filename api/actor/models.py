@@ -4,7 +4,7 @@ from source.models import Mention
 from django.db.models import JSONField
 from work_flux.models import StatusControl, CommentsMixin
 from classify.models import (
-    InterestSubtype, ParticipantType, Belong, IndigenousGroup, Sector, Country)
+    ParticipantType, Belong, IndigenousGroup, Sector, Country)
 
 
 def default_list():
@@ -52,9 +52,9 @@ class Actor(CommentsMixin):
         max_length=15, choices=GEO_REACH_CHOICES, blank=True, null=True)
     belongs = models.ManyToManyField(
         Belong, blank=True, related_name='actors')
-    indigenous_group = models.ForeignKey(
-        IndigenousGroup, on_delete=models.CASCADE, blank=True, null=True,
-        related_name='actors')
+    indigenous_groups = models.ManyToManyField(
+        IndigenousGroup, blank=True, related_name='actors',
+        verbose_name='Pueblos indígenas')
 
     capital_extension = JSONField(blank=True, null=True)
     sex = models.CharField(
@@ -136,23 +136,6 @@ class Participant(models.Model):
     class Meta:
         verbose_name = 'Participante'
         verbose_name_plural = 'Participantes'
-
-
-class Interest(models.Model):
-    participant = models.ForeignKey(
-        Participant, on_delete=models.CASCADE, related_name='interests')
-    interest_subtype = models.ForeignKey(
-        InterestSubtype, on_delete=models.CASCADE, blank=True, null=True,
-        related_name='interests')
-    text = models.TextField(
-        blank=True, null=True, verbose_name='Texto de interés')
-
-    def __str__(self):
-        return self.text or str(self.pk)
-
-    class Meta:
-        verbose_name = 'Interés'
-        verbose_name_plural = 'Intereses'
 
 
 LEGACY_MODELS = (

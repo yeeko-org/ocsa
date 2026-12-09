@@ -1,7 +1,6 @@
 from work_flux.models import StatusControl
 from classify.models import (
-    ParticipantType, Belong, SectorGroup, Sector, ParticipantGroup,
-    InterestGroup, InterestType, InterestSubtype)
+    ParticipantType, Belong, SectorGroup, Sector, ParticipantGroup)
 
 
 class InitParticipantGroups:
@@ -43,35 +42,35 @@ class InitParticipantGroups:
 class InitParticipantTypes:
     def __init__(self):
 
-        # Estos se generan al inicio, con los campos: (name, position, required_interests)
+        # Estos se generan al inicio, con los campos:
+        # (name, position, order, status_validation)
         init_participant_types = [
-            ('Financiador', 'support', False, 31, 'proposed'),
-            ('Partidario', 'support', False, 32, 'yk_proposed'),
-            ('Represor', 'support', False, 34, 'proposed'),
-            ('Promotor', 'support', False, 36, 'proposed'),
-            ('Mediador', 'neutral', True, 20, 'yk_proposed'),
-            ('Analista', 'neutral', False, 25, 'yk_proposed'),
-            ('Atención a reclamos', 'neutral', False, 22, 'yk_proposed'),
+            ('Financiador', 'support', 31, 'proposed'),
+            ('Partidario', 'support', 32, 'yk_proposed'),
+            ('Represor', 'support', 34, 'proposed'),
+            ('Promotor', 'support', 36, 'proposed'),
+            ('Mediador', 'neutral', 20, 'yk_proposed'),
+            ('Analista', 'neutral', 25, 'yk_proposed'),
+            ('Atención a reclamos', 'neutral', 22, 'yk_proposed'),
             # Los GruposApoyo que tengan "Opositor" u "Opositores" en tipo_grupo_apoyo
             # Acompañamiento-apoyo (representante) con los afectados u opositores
-            ('Acompañante solidario', 'oppose', True, 3, 'yk_proposed'),
-            ('Opositor', 'oppose', True, 1, 'original'),
-            ('Otro', 'other', True, 51, 'proposed'),
+            ('Acompañante solidario', 'oppose', 3, 'yk_proposed'),
+            ('Opositor', 'oppose', 1, 'original'),
+            ('Otro', 'other', 51, 'proposed'),
 
             # RICK: Parece una categoría distinta:
-            ('Ejecutor del Proyecto', 'support', False, 38, 'proposed'),
+            ('Ejecutor del Proyecto', 'support', 38, 'proposed'),
             # RICK: Parece que es lo mismo que el campo "is_affected"
-            ('Beneficiario', 'support', True, 39, 'proposed'),
-            # ("Por definir (de violencias)", 'oppose', False),
+            ('Beneficiario', 'support', 39, 'proposed'),
+            # ("Por definir (de violencias)", 'oppose'),
         ]
         for data in init_participant_types:
-            name, position, required_interests, order, st_validation = data
+            name, position, order, st_validation = data
             participant_group = ParticipantGroup.objects.get(
                 short_name=position)
             pt, created = ParticipantType.objects.get_or_create(
                 name=name, position=position)
             pt.order = order
-            pt.required_interests = required_interests
             pt.participant_group = participant_group
             pt.status_validation_id = st_validation
             pt.save()
@@ -83,18 +82,18 @@ class TemporalParticipantTypes:
         # Los grupos Opositores y PoblacionesAfectadas deben ir directo en su grupo
         # Estado tiene su filtro específico y se agregan otros_opositores de Opositores
         temporal_participant_types = [
-            ('Capital', 'support', False, 41, ''),
-            # ('Opositores', 'oppose', True, 10),
-            ('PoblacionesAfectadas', 'oppose', True, 11, ''),
-            ('Estado', 'support', False, 42, ''),
-            ("Responsable (de violencias)", 'other', False, 50, ''),
+            ('Capital', 'support', 41, ''),
+            # ('Opositores', 'oppose', 10),
+            ('PoblacionesAfectadas', 'oppose', 11, ''),
+            ('Estado', 'support', 42, ''),
+            ("Responsable (de violencias)", 'other', 50, ''),
             # Estos se van a sacar de la tabla Opositores.otros_opositores, pero no
             # se le van a asignar todos los campos (solo su relación con nota y proyecto)
-            ("otros_opositores", 'oppose', True, 12, ''),
+            ("otros_opositores", 'oppose', 12, ''),
         ]
 
         for data in temporal_participant_types:
-            name, position, required_interests, order, description = data
+            name, position, order, description = data
             participant_group = ParticipantGroup.objects.get(
                 short_name=position)
             # comments = ("YEEKO: Es una categoría previa (v.1) pero"
@@ -107,7 +106,6 @@ class TemporalParticipantTypes:
                 # comments=comments
             )
             pt.order = order
-            pt.required_interests = required_interests
             pt.participant_group = participant_group
             pt.save()
 
@@ -220,35 +218,3 @@ class InitBelongs:
                 name=value,
                 icon=icon
             )
-
-
-class InitInterestTypes:
-
-    def __init__(self):
-
-        # InterestGroup.objects.get_or_create(
-        #     name="Denuncia", defaults={"icon": "report", "order": 1})
-        # InterestGroup.objects.get_or_create(
-        #     name="Reclamo", defaults={"icon": "gavel", "order": 2})
-        undefined_ig, _ = InterestGroup.objects.get_or_create(
-            name="general",
-            defaults={"icon": "front_hand", "order": 3, "color": "grey"})
-        undefined_ig_it, _ = InterestType.objects.get_or_create(
-            name="general",
-            interest_group=undefined_ig,
-            defaults={
-                "order": 1,
-                "status_validation_id": "need_reclassify"
-            }
-        )
-        InterestSubtype.objects.get_or_create(
-            name="general",
-            interest_type=undefined_ig_it,
-            defaults={
-                "order": 1,
-                "status_validation_id": "need_reclassify"
-            }
-        )
-
-
-

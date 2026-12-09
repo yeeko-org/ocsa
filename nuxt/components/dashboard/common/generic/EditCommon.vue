@@ -107,6 +107,7 @@ async function saveRecord() {
       saving.value = false
       return
     }
+    copyServerFields(res)
     if (props.edit_type.key === 'merge')
       emits('merge-items', res)
     else{
@@ -116,6 +117,17 @@ async function saveRecord() {
       finishSave(res.message)
     }
   })
+}
+
+// The open record keeps editing after a save, so the fields only the
+// server writes (a status date, a derived status) come back from the
+// response. Only those: the save response of some collections nests its
+// relations differently from the detail the editor was opened with.
+function copyServerFields(res) {
+  for (const field of final_collection_data.value.fields || []) {
+    if (!field.is_editable && field.name in res)
+      full_main.value[field.name] = res[field.name]
+  }
 }
 
 function finishSave(snackbar_msg='Se ha guardado el registro'){

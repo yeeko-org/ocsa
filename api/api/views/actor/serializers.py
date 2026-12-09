@@ -66,7 +66,7 @@ class ActorSimpleSerializer(serializers.ModelSerializer):
         model = Actor
         fields = [
             "id",
-            "indigenous_group",
+            "indigenous_groups",
             "name",
             "alternative_names",
             "sector",
@@ -90,7 +90,7 @@ class ActorMiniSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "mentions_count",
-            "indigenous_group",
+            "indigenous_groups",
             # "sector_group",
             "name",
             "alternative_names",

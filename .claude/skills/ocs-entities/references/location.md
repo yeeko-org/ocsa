@@ -1,16 +1,16 @@
 # Entidad: Ubicación (Location)
 
-Dónde está un megaproyecto. Una `Location` cuelga siempre de un proyecto (`project`, obligatorio en la base) y describe un lugar con división administrativa y, opcionalmente, geometría. La fuente canónica y detallada es el reference `2026-08-17-ubicaciones-y-geometria` en `docs/reference/`; aquí va lo indispensable para queries, filtros y exportaciones.
+Dónde está un megaproyecto. Una `Location` cuelga siempre de un proyecto (`project`, obligatorio en la base) y describe un lugar con división administrativa y, opcionalmente, geometría. La fuente canónica y detallada es el reference de ubicaciones y geometría en `docs/reference/`; aquí va lo indispensable para queries, filtros y exportaciones.
 
 ## Modelo `space_time.Location`
 
 - `project`: FK obligatoria en la base (`null=False`); queda `blank=True` para que la edición masiva no la exija. Eventos y afectaciones no tienen ubicación propia: su lugar es el del proyecto de su mención.
 - FK nulables: `state`, `municipality`, `locality` (una de cada) más el M2M derivado `municipalities` (todos los municipios que atraviesa la geometría, incluido el base).
 - **Derivación geográfica y cartografía del INEGI: skill `ocs-geo`** — reglas, umbrales, loaders y contrato del `geojson` viven allí, no aquí.
-- `type_location`: choices `point` | `line` | `polygon` (`TYPE_LOCATIONS`; no es tabla). El 2026-08-26 se reabrió como tarea futura darle su propio modelo `LocationType` y renombrar el campo a `location_type`.
+- `type_location`: choices `point` | `line` | `polygon` (`TYPE_LOCATIONS`; no es tabla).
 - `latitude`, `longitude`: en `point`, la coordenada capturada; en `line` y `polygon`, el centroide que calcula el servidor al guardar la geometría (punto medio del trazo en las líneas).
 - `geojson` (JSONField): `null` o **un** `Feature` GeoJSON — `line` → `LineString`/`MultiLineString`, `polygon` → `Polygon`/`MultiPolygon`; `point` no guarda geojson. 2D, sin `crs`, sin partes vacías. Contrato y normalización en `api/space_time/geometry.py`; los serializers lo aplican en toda escritura.
-- `status_location`: FK a `work_flux.StatusControl` grupo `location`. Juicio humano: `finished` «Aprobado», `Aproximado`, `need_consensus`, `filled` «Datos completos»; ninguna regla los mueve. `Project.status_location` se deriva de estas —el mínimo— y **no es editable** desde `adr-0027` (`api/utils/universal.py`, `apply_project_status_location`): es indicador del dashboard y no interviene en el mapa público.
+- `status_location`: FK a `work_flux.StatusControl` grupo `location`. Juicio humano: `finished` «Aprobado», `Aproximado`, `need_consensus`, `filled` «Datos completos»; ninguna regla los mueve. `Project.status_location` se deriva de estas —el mínimo— y **no es editable** (`api/utils/universal.py`, `apply_project_status_location`): es indicador del dashboard y no interviene en el mapa público.
 - `ubicacion_id_ref`: pk en la tabla legacy `ocs.ubicaciones`; `details`, `comments`.
 
 ## Consultas típicas
@@ -22,7 +22,7 @@ Dónde está un megaproyecto. Una `Location` cuelga siempre de un proyecto (`pro
 
 ## Visibilidad del mapa público
 
-Criterio **único**, en `api/api/views/map/visibility.py` (`adr-0022`): `visible_locations`, `visible_projects(qs, path)`, `visible_mentions(qs, path)` — nunca reimplementarlo. Ubicación visible = su `status_location` es público **y** la validación de su proyecto también; proyecto visible = validación pública **y** al menos una ubicación pública; mención visible = lo anterior **y** nota pública. El `status_location` del proyecto no participa (`adr-0027`). Lo consumen los pines, `project_map` y el índice de facetas/actores; ninguno guarda criterio propio. Cubierto por `manage.py test space_time`.
+Criterio **único**, en `api/api/views/map/visibility.py`: `visible_locations`, `visible_projects(qs, path)`, `visible_mentions(qs, path)` — nunca reimplementarlo. Ubicación visible = su `status_location` es público **y** la validación de su proyecto también; proyecto visible = validación pública **y** al menos una ubicación pública; mención visible = lo anterior **y** nota pública. El `status_location` del proyecto no participa. Lo consumen los pines, `project_map` y el índice de facetas/actores; ninguno guarda criterio propio. Cubierto por `manage.py test space_time`.
 
 ## Entrada de geometría
 

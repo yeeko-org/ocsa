@@ -1,4 +1,4 @@
-from actor.migrate.common import text_normalizer
+from utils.universal import text_normalizer
 from space_time.management.commands._inegi_base import (
     CsvLoader, LoaderCommand, integer_or_none)
 from space_time.models import Municipality

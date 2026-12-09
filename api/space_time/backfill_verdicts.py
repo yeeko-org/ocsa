@@ -23,7 +23,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from actor.migrate.common import text_normalizer
+from utils.universal import text_normalizer
 from space_time.legacy_names import (
     PREFIX, TEMPLATE_LOCALITY, TEMPLATE_MUNICIPALITY, parse_yeeko_fragments)
 

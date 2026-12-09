@@ -1,19 +1,12 @@
 from rest_framework import serializers
 
-from actor.models import Interest
 from impact.models import Impact
-from project.models import Project, Conflict, MegaprojectType
+from project.models import (
+    IS_ACTIVE_LOCKED_MSG, Project, Conflict, MegaprojectType)
 from space_time.models import Location
 from source.models import Mention
 from api.views.common_serializers import ParticipantSerializer, EventSerializer
 from api.views.common_serializers import ConditionalFieldsMixin
-
-
-class InterestSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Interest
-        fields = ['id', 'interest_type', 'interest_subtype', 'participant']
 
 
 class ImpactSimpleSerializer(serializers.ModelSerializer):
@@ -51,7 +44,8 @@ class ProjectMiniSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Project
-        fields = '__all__'
+        # status_log solo viaja en el detalle: aquí iría anidado en listas
+        exclude = ['status_log']
 
 
 class ConflictSimpleSerializer(serializers.ModelSerializer):
@@ -70,6 +64,11 @@ class ProjectBasicSerializer(serializers.ModelSerializer):
     parent_project_full = ProjectMiniSerializer(
         read_only=True, source='parent_project')
 
+    def validate_is_active(self, value: bool | None) -> bool | None:
+        if self.instance and self.instance.clears_is_active(value):
+            raise serializers.ValidationError(IS_ACTIVE_LOCKED_MSG)
+        return value
+
     class Meta:
         model = Project
         # fields = "__all__"
@@ -87,7 +86,8 @@ class ProjectBasicSerializer(serializers.ModelSerializer):
             "megaproject_type",
             "is_grouper",
             "status_validation",
-            "status_project",
+            "is_active",
+            "status_updated_at",
             "status_location",
             "mentions",
             "locations",
@@ -119,7 +119,8 @@ class ProjectMiniBasicSerializer(serializers.ModelSerializer):
             "megaproject_type",
             "is_grouper",
             "status_validation",
-            "status_project",
+            "is_active",
+            "status_updated_at",
             "status_location",
             "locations",
             "parent_project_full"

@@ -37,7 +37,6 @@ class ProjectMapViewSet(GenericViewSet, mixins.ListModelMixin):
         "mentions__events",
         "mentions__impacts",
         "mentions__participants",
-        "mentions__participants__interests",
         "mentions__participants__actor",
         "mentions__participants__actor__belongs",
     ).distinct()
@@ -117,8 +116,8 @@ class NoteMapViewSet(GenericViewSet, mixins.RetrieveModelMixin):
     """Endpoint público de solo lectura para una nota tal como se
     muestra en el mapa. Devuelve metadatos de la nota (sin cuerpo del
     artículo, por restricción de copyright) más las menciones que la
-    nota contiene, cada una con su proyecto y sus impactos, eventos e
-    historial de estatus anidados.
+    nota contiene, cada una con su proyecto y sus impactos y eventos
+    anidados.
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = NoteDeepMapSerializer
@@ -131,7 +130,6 @@ class NoteMapViewSet(GenericViewSet, mixins.RetrieveModelMixin):
                 'project__megaproject_type',
                 'project__parent_project',
             ).prefetch_related(
-                'status_history',
                 'impacts',
                 'events',
             ),

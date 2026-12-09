@@ -1,5 +1,4 @@
 import enum
-import datetime
 from typing import Any, Optional
 from pydantic import BaseModel, Field, RootModel, model_validator
 from functools import wraps
@@ -210,16 +209,6 @@ class ProjectDataFull(ProjectDataBase, PathMixin):
     path: str | None = None
 
 
-class StatusHistoryBase(BaseModel):
-    date: datetime.date
-    status_project_text: str = Field(max_length=100)
-    paragraphs: list[int] = []
-
-
-class StatusHistoryFull(StatusHistoryBase, CommonFull):
-    status_project: int | None = None
-
-
 class ImpactBase(BaseModel):
     impact_group_str: ImpactGroupEnum
     impact_type_str: str
@@ -233,26 +222,21 @@ class ImpactFull(ImpactBase, CommonFull):
     impact_type: int | None = None
 
 
-class InterestFull(CommonFull):
-    text: str = ""
-    interest_group: int = 1
-    interest_type: int = 1
-
-
 class ActorBase(BaseModel):
     uid: int = Field(gt=0, lt=21)
     name: str
     sector_text: str = Field(max_length=100)
     belongs_str: list[str] = []
     position_str: PositionEnum
-    interest_text: str = Field(max_length=300)
+    # Required only in the schema sent to the AI (`ActorFinal`); the
+    # default keeps stored raw JSON valid when it is re-hydrated.
+    interest_text: str = Field(default="", max_length=300)
     paragraphs: list[int] = []
 
 
 # class ActorFull(ActorBase, CommonFull):
 #     participant_group: int | None = None
 #     belongs: list[int] = []
-#     interests: list[InterestFull] = []
 
 
 class FinalActorFull(BaseModel, PathMixin):
@@ -267,7 +251,8 @@ class FinalActorFull(BaseModel, PathMixin):
 
 class ParticipantFull(CommonFull):
     participant_group: int | None = None
-    interests: list[InterestFull] = []
+    # AI help for whoever validates; never stored as a captured datum.
+    interest_text: str = ""
     actor_full: FinalActorFull | None = None
     paragraphs: list[int] = []
 
@@ -295,9 +280,10 @@ class EventFull(EventBase, CommonFull):
     involvements: list[InvolvementFull] = []
 
 
+# Las precapturas guardadas antes de `Project.is_active` traen
+# `status_history`; pydantic ignora la clave sobrante al leerlas.
 class MentionBase(BaseModel):
     project_full: ProjectDataBase
-    status_history: list[StatusHistoryBase] = []
     impacts: list[ImpactBase] = []
     actors: list[ActorBase] = []
     events: list[EventBase] = []
@@ -305,7 +291,6 @@ class MentionBase(BaseModel):
 
 class MentionFull(MentionBase, CommonFull):
     project_full: ProjectDataFull
-    status_history: list[StatusHistoryFull] = []
     impacts: list[ImpactFull] = []
     hide_mention: bool = True
     # actors: list[ActorFull] = Field(max_length=20, default=[])

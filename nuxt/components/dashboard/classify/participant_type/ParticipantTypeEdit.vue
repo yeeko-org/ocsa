@@ -20,13 +20,6 @@ const full_main = defineModel({type: Object, required: true})
       v-model="full_main"
       forced_level="subtype"
     />
-    <v-switch
-      v-model="full_main.required_interests"
-      label="Requerir Intereses"
-      append-icon="category"
-      hide-details
-      color="primary"
-    />
   </v-col>
 </template>
 

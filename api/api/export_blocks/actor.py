@@ -14,8 +14,8 @@ class ActorBlock(ModelExport):
     """Columnas base de Actor, reutilizable vía Include.
 
     Infiere automáticamente:
-      select_related: parent_actor, sector, indigenous_group
-      prefetch_related: belongs, countries
+      select_related: parent_actor, sector
+      prefetch_related: belongs, indigenous_groups, countries
     """
 
     model = Actor
@@ -44,9 +44,10 @@ class ActorBlock(ModelExport):
             title="Pertenencias (vulnerabilidades)",
             width=30,
         ),
-        FkColumn(
-            "indigenous_group", "name",
-            title="Grupo indígena", width=30,
+        CollectColumn(
+            "indigenous_groups", "name",
+            title="Pueblos indígenas",
+            width=30,
         ),
         XlsColumn(
             "sex",

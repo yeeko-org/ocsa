@@ -4,6 +4,7 @@ import StatusChip from "~/components/dashboard/status/StatusChip.vue";
 import ExtractivismIcons from "~/components/dashboard/project/ExtractivismIcons.vue";
 import FullLocationsChip from "~/components/dashboard/project/FullLocationsChip.vue";
 import PreLocationsChip from "~/components/dashboard/project/PreLocationsChip.vue";
+import ActiveStatusChip from "~/components/dashboard/project/active_status/ActiveStatusChip.vue";
 
 const props = defineProps({
   full_main: Object,
@@ -26,7 +27,8 @@ const parent_project = computed(() => {
 <template>
   <div class="py-2">
     <div
-      v-if="parent_project || full_main.status_validation || full_main.project_type_text"
+      v-if="parent_project || full_main.status_validation
+        || full_main.id || full_main.project_type_text"
       class="text-body-small d-flex ga-4"
     >
       <div v-if="parent_project" class="mt-n1">
@@ -54,6 +56,12 @@ const parent_project = computed(() => {
         chip_size="x-small"
         chip_variant="outlined"
         left_label
+      />
+      <!-- Un proyecto que solo propone la IA todavía no tiene estatus. -->
+      <ActiveStatusChip
+        v-if="full_main.id"
+        :project="full_main"
+        class="mt-n1"
       />
       <div
         v-if="full_main.project_type_text"

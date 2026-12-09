@@ -9,6 +9,7 @@ import HeaderCommon from "~/components/dashboard/common/generic/HeaderCommon.vue
 import LocationsChip from "~/components/dashboard/project/LocationsChip.vue";
 import TitleCommon from "~/components/dashboard/common/utils/TitleCommon.vue";
 import EventGroupsChip from "~/components/dashboard/event/EventGroupsChip.vue";
+import ActiveStatusIcon from "~/components/dashboard/project/active_status/ActiveStatusIcon.vue";
 
 const props = defineProps({
   main: Object,
@@ -48,6 +49,8 @@ const mention_counts = computed(() => {
       <ExtractivismIcons
         :project="main"
       />
+      <v-divider vertical inset class="ml-2"></v-divider>
+      <ActiveStatusIcon :project="main" class="ml-2 mr-1" />
 <!--      <v-icon-->
 <!--        v-if="main.is_grouper"-->
 <!--        class="ml-3"-->

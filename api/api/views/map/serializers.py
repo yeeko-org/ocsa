@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from project.models import Project
-from source.models import Mention, Note, StatusHistory
+from source.models import Mention, Note
 from impact.models import Impact
 from event.models import Event
 
@@ -15,6 +15,7 @@ class  ProjectMiniMapSerializer(serializers.ModelSerializer):
             "is_grouper",
             "megaproject_type",
             "parent_project",
+            "is_active",
         ]
 
 
@@ -40,6 +41,7 @@ class ProjectMapSerializer(serializers.ModelSerializer):
             "name",
             "description",
             "is_grouper",
+            "is_active",
             "megaproject_type",
             "conflict_name",
             'children_projects',
@@ -85,19 +87,11 @@ class EventMapSerializer(serializers.ModelSerializer):
         ]
 
 
-class StatusHistoryMapSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = StatusHistory
-        fields = ["id", "status_project", "date"]
-
-
 class MentionDeepMapSerializer(serializers.ModelSerializer):
-    """Mención con su proyecto + impactos/eventos/historial anidados.
+    """Mención con su proyecto + impactos/eventos anidados.
     Usado como nested dentro de NoteDeepMapSerializer (note_map root).
     """
     project_full = ProjectMiniMapSerializer(read_only=True, source='project')
-    status_history = StatusHistoryMapSerializer(many=True, read_only=True)
     impacts = ImpactMapSerializer(many=True, read_only=True)
     events = EventMapSerializer(many=True, read_only=True)
 
@@ -105,7 +99,7 @@ class MentionDeepMapSerializer(serializers.ModelSerializer):
         model = Mention
         fields = [
             "id", "project", "project_full",
-            "status_history", "impacts", "events",
+            "impacts", "events",
         ]
 
 

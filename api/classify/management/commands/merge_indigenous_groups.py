@@ -16,7 +16,8 @@ DEFAULT_PATH = (
     / "inpi_pueblos_2025-02-21.json")
 
 # Decisiones de Ricardo del 2026-11-09, sobre el informe
-# api/.claude/diagnostics/indigenous_merge_report.py. Entrada absorbida →
+# api/legacy_migration/.claude/diagnostics/indigenous_merge_report.py.bak.
+# Entrada absorbida →
 # denominación del DOF del pueblo destino. La dirección sigue la regla de
 # nombres: queda la entrada que load_inpi_catalog adoptó (la homónima del
 # nombre, de la autodenominación elegida o de la denominación del DOF) y
@@ -141,7 +142,7 @@ class Command(BaseCommand):
 
     def merge(self, source, target, retain_status, counts) -> str:
         actors = list(Actor.objects.filter(
-            indigenous_group=source).order_by("id"))
+            indigenous_groups=source).order_by("id"))
         moving = [a for a in actors if a.id not in RETAINED]
         retained = [a for a in actors if a.id in RETAINED]
         label = f"#{source.id} «{source.name.strip()}» → #{target.id} " \
@@ -156,13 +157,12 @@ class Command(BaseCommand):
             return f"YA FUSIONADA {label}"
 
         for actor in moving:
-            actor.indigenous_group = target
-            update = ["indigenous_group"]
+            actor.indigenous_groups.remove(source)
+            actor.indigenous_groups.add(target)
             note = ACTOR_NOTES.get(actor.id)
             if note and add_comment(actor, note.format(new=target.name)):
-                update.append("comments")
+                actor.save(update_fields=["comments"])
                 counts["notes"] += 1
-            actor.save(update_fields=update)
         for actor in retained:
             text = RETAINED[actor.id].format(
                 old=source.name.strip(), new=target.name)

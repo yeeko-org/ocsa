@@ -19,6 +19,7 @@ const { schemas } = storeToRefs(mainStore)
 const { showSnackbar } = dashboardStore
 import { useSaveElements } from "~/composables/save_elements.js";
 import {discardPreItem, orderMix, savePreItem} from "~/composables/mix_pre_capture.js";
+import {useStatusGroup} from "~/composables/useStatusGroup.js";
 const { saveComplex } = useSaveElements()
 
 const props = defineProps({
@@ -29,6 +30,13 @@ const props = defineProps({
   collection_data: Object,
 })
 // const full_main = defineModel({type: Object, required: true})
+
+// The AI text of each participant shows only while the note can still be
+// edited; without a register status there is no lock (as in statusPolicy).
+const { selected: register_status } = useStatusGroup(
+  'register', {record: () => props.full_main})
+provide('note-open-editor', computed(
+  () => register_status.value?.open_editor !== false))
 
 const mentionDetailsRef = ref([])
 const all_mentions = ref([])

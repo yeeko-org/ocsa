@@ -55,7 +55,7 @@ class ModelASchema(CatalogSchema):
 
 ## CollectionSchema
 
-`viewset_class` is required. `mini_viewset_class` auto-registers a `{snake}_mini` endpoint when a lightweight ViewSet exists for selectors.
+`viewset_class` is required. `mini_viewset_class` auto-registers a `{snake}_mini` endpoint when a lightweight ViewSet exists for selectors. A collection uses that ViewSet as it is — the schema's `search_fields` only reach auto-generated catalog viewsets — and the base viewsets default to `search_fields = ['name']`, so a collection whose model has no `name` must declare its own `search_fields` on the ViewSet: the dashboard panel sends its search box to every collection, and an inherited `name` answers 500.
 
 `create_only_nested = True` is a design decision, not a permission: the collection is only created from its parent's sheet, never from its own panel. It ships in `iter_collection_data()` and the front hides the «Crear» button of the standalone list (`PanelsResult.vue`); nested creation under a record keeps working, and the API still accepts a POST. Use it when a record makes no sense on its own — `LocationSchema` (`api/space_time/catalog_schema.py:27`) sets it because a `Location` requires a project, and the serializer rejects the orphan with a 400.
 

@@ -6,9 +6,9 @@ from api.views.common_serializers import (
     ParticipantFullSerializer, ConflictSerializer)
 
 from project.models import Project, ProjectFile
-from source.models import Mention, Note, NoteFile, StatusHistory, Article
+from source.models import Mention, Note, NoteFile, Article
 from event.models import Event, Involved
-from actor.models import Participant, Interest
+from actor.models import Participant
 from impact.models import Impact
 from df.models import Displacement
 from space_time.models import Location
@@ -66,7 +66,8 @@ class ProjectSerializer(ConditionalFieldsMixin):
 
     class Meta:
         model = Project
-        fields = '__all__'
+        # status_log solo viaja en el detalle: aquí iría anidado en listas
+        exclude = ['status_log']
 
 
 class ProjectFileSerializer(serializers.ModelSerializer):
@@ -157,23 +158,10 @@ class MentionFullSerializer(ConditionalFieldsMixin):
         fields = '__all__'
 
 
-class StatusSimpleHistorySerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = StatusHistory
-        fields = '__all__'
-
-
-class StatusHistorySerializer(StatusSimpleHistorySerializer):
-    project_full = ProjectSerializer(
-        source='mention.project', read_only=True)
-
-
 class MentionMegaFullSerializer(MentionFullSerializer):
     project_full = ProjectSemiFullSerializer(
         source='project', read_only=True)
     # project = ProjectSemiFullSerializer()
-    status_history = StatusSimpleHistorySerializer(many=True)
     events = EventEmbedSerializer(many=True)
     impacts = ImpactEmbedSerializer(many=True)
 
@@ -200,16 +188,6 @@ class NoteSimpleSerializer(ConditionalFieldsMixin):
     class Meta:
         model = Note
         exclude = ['pre_mentions', 'link', 'nota_id_ref']
-
-
-class StatusHistoryFullSerializer(serializers.ModelSerializer):
-    project_full = ProjectSerializer(
-        source='mention.project', read_only=True)
-    note_full = NoteSerializer(source='mention.note', read_only=True)
-
-    class Meta:
-        model = StatusHistory
-        fields = '__all__'
 
 
 class ImpactFullSerializer(ImpactEmbedSerializer):
@@ -266,12 +244,6 @@ class NoteCreateSerializer(serializers.ModelSerializer):
 class ParticipantSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Participant
-        fields = '__all__'
-
-
-class InterestSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Interest
         fields = '__all__'
 
 

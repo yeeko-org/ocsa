@@ -10,11 +10,12 @@ Django + DRF back end of the OCSA monorepo. Domain, structure and commit convent
 |-----|---------|
 | `source/` | Notes/articles scraped or manually entered |
 | `df/` | Forced displacement (desplazamiento forzado) |
-| `classify/` | Shared catalogs/taxonomies (participant types, sectors, interests) |
+| `classify/` | Shared catalogs/taxonomies (participant types, sectors, belongs, indigenous peoples, countries) |
 | `space_time/` | Geographic data (states, municipalities, localities, `Location` with its `geojson` contract in `space_time/geometry.py`) |
 | `work_flux/` | Cross-cutting status and workflow control |
 | `profile_auth/` | Custom `User` model with `is_full_editor` / `is_admin` roles |
-| `ocsa_legacy/` + `*/migrate/`, `migrate_*` commands | Bridge to the pre-rewrite system: unmanaged models over PostgreSQL schema `ocs` and one-off data migrations, already run. Not part of daily operation — see docs `2026-08-17-plataforma-legacy-y-migracion` |
+| `ocsa_legacy/` | Unmanaged models over PostgreSQL schema `ocs`, the pre-rewrite system. Stays installed as is, on purpose: do not propose removing or revisiting it. Not part of daily operation — see the legacy-platform reference in `docs/reference/` |
+| `legacy_migration/` | Not an app: the one-off scripts that migrated the old data and throwaway diagnostics a model change broke, all already run, kept as `.py.bak` so nothing imports, lists or inspects them. Never fix them when models change — see its README |
 
 ### API Layer (`api/`)
 
@@ -22,7 +23,7 @@ All ViewSets registered in `api/urls.py`. Views organized as subpackages: `api/v
 
 `api/` is **not** in `INSTALLED_APPS` — it's a views/urls/serializers package only. Put management commands in a registered app (`work_flux/management/commands/`). Importable logic can still live under `api/`.
 
-Public-map visibility has a single source: `api/views/map/visibility.py` (`visible_locations` / `visible_projects` / `visible_mentions`, docs `adr-0022`). Every map endpoint consumes it; never re-implement the condition inline — that is what produced ghost pins.
+Public-map visibility has a single source: `api/views/map/visibility.py` (`visible_locations` / `visible_projects` / `visible_mentions`). Every map endpoint consumes it; never re-implement the condition inline — that is what produced ghost pins.
 
 ### Key Base Classes (`api/views/common_views.py`)
 - `BaseViewSet` — extends `ModelViewSet` with `CustomPagination`, `UnaccentSearchFilter`, `DjangoFilterBackend`, `OrderingFilter`, and a delete confirmation mixin.
@@ -31,7 +32,7 @@ Public-map visibility has a single source: `api/views/map/visibility.py` (`visib
 
 ### Permissions (`api/permissions.py`)
 - `IsFullEditorOrReadOnly` — default (`DEFAULT_PERMISSION_CLASSES`); full editors can write, others read-only
-- `ByStatusOrReadOnly` — notes: object writes require `is_full_editor` first, then are gated by `status_register.open_editor`; crashes on notes without status (docs `task-112`)
+- `ByStatusOrReadOnly` — notes: object writes require `is_full_editor` first, then are gated by `status_register.open_editor`; crashes on notes without status
 - `IsEditorOrCreateOrRead` — default of the auto-generated catalogs (`CatalogSchema.permission = "editor"`; `"admin"` gives `IsAdminOrReadOnly`): full editors write while `status_validation.open_editor`, otherwise only `is_admin`. A catalog without a validation status (`Country`, `Belong`) has no lock: the full-editor check is all there is
 - `DynamicCatalogPermission` — `ActorViewSet` and `ProjectViewSet`: full editors always create and edit; delete follows `open_editor`, otherwise only `is_admin`
 - `LocationPermission` — for geographic data
@@ -43,8 +44,8 @@ Register a ViewSet in `catalog_registry`/`collection_registry` only when the mod
 ### Settings & Database
 - Settings: `core/settings/__init__.py` (single file)
 - PostgreSQL with `unaccent` extension; `AUTH_USER_MODEL = "profile_auth.User"`
-- The local DB is a restored copy of production (RDS, not the EC2). Procedure and freshness check: docs `2026-08-26-copia-de-produccion-a-local`
-- `migrate_initial_data` only creates the `StatusControl` rows that are missing; existing rows are never touched — the admin is the living source of `order`/`color`/`icon`/`priority` (docs `task-86`)
+- The local DB is a restored copy of production (RDS, not the EC2). Procedure and freshness check: the production-to-local copy reference in `docs/reference/`
+- `migrate_initial_data` only creates the `StatusControl` rows that are missing; existing rows are never touched — the admin is the living source of `order`/`color`/`icon`/`priority`
 
 ### External Integrations
 - **OpenAI / Google Generative AI**: AI-assisted record pre-classification, and link → print-title matching for notes created with a link (`source/link_match.py`)
@@ -57,7 +58,7 @@ Register a ViewSet in `catalog_registry`/`collection_registry` only when the mod
 - Cartography (state, municipal and locality polygons) and the AGEEML catalogs are not versioned (>270 MB): `space_time/geo_files/download_inegi.sh` fetches them — [cartografia.md](../.claude/skills/ocs-geo/references/cartografia.md) (skill `ocs-geo`).
 - Load order: `load_states_data`, `load_municipios`, `load_localidades`, `load_geometries`; the last three are idempotent with `--dry-run` and no loader ever deletes (`Locality.is_current` marks retired rows).
 - No PostGIS: `space_time/geolocate.py` computes with shapely in memory, and polygons live in 1:1 `*Geometry` models (WKB EPSG:6372, simplified) so `__all__` serializers of `State`/`Municipality` never carry them.
-- Rules, thresholds and invariants of the engine: skill `ocs-geo` (`.claude/skills/ocs-geo/`) and docs `adr-0026`.
+- Rules, thresholds and invariants of the engine: skill `ocs-geo` (`.claude/skills/ocs-geo/`).
 
 ### Testing
 Unit suites with the native runner, plus re-runnable diagnostics that hit real services (proxy, PressReader, Gemini) and therefore cost money. See [TESTING.md](TESTING.md) before running any.

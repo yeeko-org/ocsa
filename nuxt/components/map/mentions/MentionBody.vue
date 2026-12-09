@@ -1,12 +1,6 @@
 <script setup>
-import {storeToRefs} from "pinia";
-import {useMainStore} from "~/store/index.js";
-import dayjs from "dayjs";
 
 import MentionCollectionList from "~/components/map/mentions/MentionCollectionList.vue";
-
-const mainStore = useMainStore()
-const { all_nodes } = storeToRefs(mainStore)
 
 const props = defineProps({
   mention: {
@@ -15,27 +9,6 @@ const props = defineProps({
   },
 })
 
-const status_index = computed(() => {
-  const tree = all_nodes.value?.status_projects
-  if (!tree?.descendants) return {}
-  const idx = {}
-  tree.descendants().forEach(n => {
-    if (n.data?.id) idx[n.data.id] = n.data
-  })
-  return idx
-})
-
-function statusName(id) {
-  return status_index.value[id]?.name || 'Sin estatus'
-}
-
-function statusColor(id) {
-  return status_index.value[id]?.color || 'purple'
-}
-
-function formatDate(date) {
-  return date ? dayjs(date).format('DD/MM/YYYY') : 'Sin fecha'
-}
 </script>
 
 <template>
@@ -56,31 +29,6 @@ function formatDate(date) {
       type_key="event_type"
       :clickable="false"
     />
-
-    <div
-      v-if="mention.status_history?.length > 0"
-      class="mt-2"
-    >
-      <div class="text-title-small text-grey-darken-1 mb-1 d-flex align-center">
-        <v-icon size="small" class="mr-1">history_toggle_off</v-icon>
-        Historial de estatus
-      </div>
-      <v-chip
-        v-for="entry in mention.status_history"
-        :key="entry.id"
-        :color="statusColor(entry.status_project)"
-        variant="tonal"
-        size="small"
-        class="mr-1 mb-1"
-      >
-        <span class="font-weight-medium">
-          {{ statusName(entry.status_project) }}
-        </span>
-        <span class="ml-2 text-body-small">
-          {{ formatDate(entry.date) }}
-        </span>
-      </v-chip>
-    </div>
 
     <!--
       TODO: Participantes/actores. Pendiente para otra sesión.

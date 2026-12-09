@@ -38,8 +38,6 @@ class ParticipantType(models.Model):
     participant_group = models.ForeignKey(
         ParticipantGroup, on_delete=models.CASCADE,
         blank=True, null=True, related_name='participant_types')
-    required_interests = models.BooleanField(
-        default=True, verbose_name='Se requerirá que se agreguen intereses')
     status_validation = models.ForeignKey(
         StatusControl, on_delete=models.CASCADE, blank=True, null=True)
     comments = models.TextField(blank=True, null=True)
@@ -145,63 +143,6 @@ class Sector(models.Model):
         ordering = ['order', 'name']
         verbose_name = 'Sector'
         verbose_name_plural = 'Sectores'
-
-
-class InterestGroup(models.Model):
-    name = models.CharField(max_length=255)
-    description = models.TextField(blank=True, null=True)
-    order = models.SmallIntegerField(default=5)
-    icon = models.CharField(max_length=255, blank=True, null=True)
-    color = models.CharField(max_length=255, blank=True, null=True)
-
-    def __str__(self):
-        return self.name
-
-    class Meta:
-        ordering = ['order']
-        verbose_name = 'Agrupador de tipos de interés'
-        verbose_name_plural = 'Agrupadores de tipos de interés'
-
-
-class InterestType(models.Model):
-
-    interest_group = models.ForeignKey(
-        InterestGroup, on_delete=models.CASCADE)
-    name = models.CharField(max_length=255)
-    description = models.TextField(blank=True, null=True)
-    # participant_types = models.ManyToManyField(
-    #     ParticipantType, blank=True, related_name='interest_types')
-    status_validation = models.ForeignKey(
-        StatusControl, on_delete=models.CASCADE, blank=True, null=True)
-    comments = models.TextField(blank=True, null=True)
-    order = models.SmallIntegerField(default=5)
-
-    def __str__(self):
-        return self.name
-
-    class Meta:
-        ordering = ['order']
-        verbose_name = 'Tipo de interés'
-        verbose_name_plural = 'Tipos de interés'
-
-
-class InterestSubtype(models.Model):
-    interest_type = models.ForeignKey(
-        InterestType, on_delete=models.CASCADE)
-    name = models.CharField(max_length=255)
-    description = models.TextField(blank=True, null=True)
-    status_validation = models.ForeignKey(
-        StatusControl, on_delete=models.CASCADE, blank=True, null=True)
-    comments = models.TextField(blank=True, null=True)
-    order = models.SmallIntegerField(default=20)
-
-    def __str__(self):
-        return self.name
-
-    class Meta:
-        ordering = ['order']
-        verbose_name = 'Subtipo de interés'
-        verbose_name_plural = 'Subtipos de interés'
 
 
 class Country(models.Model):

@@ -3,7 +3,6 @@ from ps_schema.registry import (
 from classify.models import (
     IndigenousGroup, Sector, SectorGroup,
     ParticipantGroup, ParticipantType, Belong, Country,
-    InterestGroup, InterestType, InterestSubtype,
 )
 from api.views.actor.classify_serializers import (
     IndigenousGroupFullSerializer,
@@ -99,30 +98,6 @@ class CountrySchema(CatalogSchema):
     filter_group_addl_config = {"subtype_is_autocomplete": True}
 
 
-@catalog_registry.register
-class InterestGroupSchema(CatalogSchema):
-    model = InterestGroup
-    level = "category_type"
-    base = "viewset"
-    permission = "admin"
-
-
-@catalog_registry.register
-class InterestTypeSchema(CatalogSchema):
-    model = InterestType
-    level = "category_subtype"
-    open_insertion = True
-    can_merge = True
-
-
-@catalog_registry.register
-class InterestSubtypeSchema(CatalogSchema):
-    model = InterestSubtype
-    level = "category_subtype"
-    open_insertion = True
-    can_merge = True
-
-
 @catalog_registry.register_filter_group
 class ParticipantTypesFilterGroup(FilterGroupSchema):
     key_name = "participant_types"
@@ -143,15 +118,3 @@ class SectorsFilterGroup(FilterGroupSchema):
     category_type = SectorGroup
     category_subtype = Sector
     addl_config = {"subtype_is_autocomplete": True, "open_search": True}
-
-
-@catalog_registry.register_filter_group
-class InterestTypesFilterGroup(FilterGroupSchema):
-    key_name = "interest_types"
-    name = "Tipo de interés"
-    plural_name = "Tipos de interés"
-    main_collection = "actor-interest"
-    category_group = InterestGroup
-    category_type = InterestType
-    category_subtype = InterestSubtype
-    addl_config = {"short_prev": "Int.", "prev": "Interés"}

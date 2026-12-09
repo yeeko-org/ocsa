@@ -131,8 +131,8 @@ class MergeTests(TestCase):
             status_validation=status)
         absorbed_group = IndigenousGroup.objects.create(
             name="Mixes", status_validation=status)
-        actor = Actor.objects.create(
-            name="Asamblea", indigenous_group=absorbed_group)
+        actor = Actor.objects.create(name="Asamblea")
+        actor.indigenous_groups.add(absorbed_group)
 
         cases = [
             (Project, "project.Project", main, absorbed),
@@ -153,7 +153,8 @@ class MergeTests(TestCase):
         location.refresh_from_db()
         self.assertEqual(location.project_id, absorbed.id)
         self.assertFalse(main.editors.exists())
-        actor.refresh_from_db()
-        self.assertEqual(actor.indigenous_group_id, absorbed_group.id)
+        self.assertEqual(
+            list(actor.indigenous_groups.values_list("id", flat=True)),
+            [absorbed_group.id])
         pueblo.refresh_from_db()
         self.assertEqual(pueblo.alternative_names, "Ayuujk")

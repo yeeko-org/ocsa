@@ -85,6 +85,7 @@ function deleteExtraParents() {
       v-model="full_main"
       filter_collection_name="indigenous_group"
       main_collection_name="actor"
+      field="indigenous_groups"
       :width="400"
       subtype_class="mr-2"
     />

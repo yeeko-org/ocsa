@@ -5,7 +5,7 @@ from ps_schema.registry import (
 )
 from source.models import (
     Source, DiscardedReason,
-    Note, NoteFile, Mention, StatusHistory, Article, ScrapedRecord,
+    Note, NoteFile, Mention, Article, ScrapedRecord,
 )
 
 
@@ -43,8 +43,7 @@ class ScrapedRecordFilterGroup(FilterGroupSchema):
 # ---------------------------------------------------------------------------
 
 from api.views.note import NoteViewSet, NoteFileViewSet  # noqa: E402
-from api.views.note.mention_views import (  # noqa: E402
-    MentionViewSet, StatusHistoryViewSet)
+from api.views.note.mention_views import MentionViewSet  # noqa: E402
 from api.views.article.views import ArticleViewSet  # noqa: E402
 from api.views.scraping.views import ScrapedRecordView  # noqa: E402
 
@@ -76,15 +75,6 @@ class MentionSchema(CollectionSchema):
     model = Mention
     level = "relational"
     viewset_class = MentionViewSet
-
-
-@collection_registry.register
-class StatusHistorySchema(CollectionSchema):
-    model = StatusHistory
-    level = "secondary"
-    viewset_class = StatusHistoryViewSet
-    name = "Cambio al status"
-    icon = "history_toggle_off"
 
 
 @collection_registry.register

@@ -5,7 +5,7 @@ from django.utils.text import slugify
 import requests
 
 from core.storages import select_docs_storage
-from project.models import Project, StatusProject
+from project.models import Project
 from source.base_models import FeaturesBase, ProjectSelect, ArticleBase
 from work_flux.models import StatusControl, CommentsMixin
 from profile_auth.models import User
@@ -192,12 +192,26 @@ class NoteFile(models.Model):
 
 
 class Mention(models.Model):
+
+    class StatusCheck(models.TextChoices):
+        UNANSWERED = 'unanswered', 'Sin responder'
+        SAME = 'same', 'Quedó igual'
+        CHANGED = 'changed', 'Cambió'
+        # Ya existía cuando nació la pregunta: nunca se le hace.
+        PRIOR = 'prior', 'Anterior a la pregunta'
+
     note = models.ForeignKey(
         Note, on_delete=models.CASCADE, related_name='mentions')
     project = models.ForeignKey(
         Project, on_delete=models.CASCADE, related_name='mentions')
     filled = models.BooleanField(default=False)
     date_filled = models.DateField(blank=True, null=True)
+    # Lo que respondió quien capturó la nota sobre el estatus del proyecto;
+    # responder es opcional y no bloquea terminar ni validar.
+    status_check = models.CharField(
+        max_length=12, choices=StatusCheck.choices,
+        default=StatusCheck.UNANSWERED,
+        verbose_name='Revisión del estatus del proyecto')
 
     def __str__(self):
         return f'{self.note} - {self.project or "Sin proyecto"}'
@@ -205,26 +219,6 @@ class Mention(models.Model):
     class Meta:
         verbose_name = 'Mención de proyecto en nota'
         verbose_name_plural = 'Menciones de proyectos en notas'
-
-
-class StatusHistory(models.Model):
-    mention = models.ForeignKey(
-        Mention, on_delete=models.CASCADE, related_name='status_history')
-    status_project = models.ForeignKey(
-        StatusProject, on_delete=models.CASCADE, blank=True, null=True,
-        related_name='status_histories')
-    date = models.DateField(blank=True, null=True)
-    comments = models.TextField(blank=True, null=True)
-    # interval = models.DurationField(blank=True, null=True)
-    # type_temporalidad = models.CharField(
-    #     max_length=20, blank=True, null=True)
-
-    def __str__(self):
-        return str(self.status_project)
-
-    class Meta:
-        verbose_name = 'Cambios de estatus'
-        verbose_name_plural = 'Cambios de status'
 
 
 class ScrapedRecord(models.Model):
@@ -305,6 +299,9 @@ class Article(models.Model):
         blank=True, null=True, verbose_name='Grado de certeza (deep)',
         help_text='Debe superar 100 para ser considerado')
     pre_capture = models.JSONField(blank=True, null=True)
+    # Null on the rows precaptured before this field existed: nobody
+    # recorded which prompt version produced them.
+    pre_capture_meta = models.JSONField(blank=True, null=True)
 
     is_selected = models.BooleanField(blank=True, null=True)
     discarded_reason = models.ForeignKey(

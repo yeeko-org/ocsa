@@ -8,8 +8,8 @@ from work_flux.models import StatusControl
 
 
 # Decisiones de Ricardo del 2026-11-08, previas a cargar el catálogo del
-# INPI. Las cinco entradas compuestas («Mixe; Zapoteca; iKoot»…) no se tocan:
-# esperan la migración de indigenous_group a muchos a muchos.
+# INPI. Las cinco entradas compuestas («Mixe; Zapoteca; iKoot»…) las
+# reparte y borra la migración actor 0008.
 NAHUA_NOTE = (
     "son nahuas históricos; si se fusiona en Nahua, agregar este nombre a "
     "nombres alternativos")
@@ -79,17 +79,14 @@ class Command(BaseCommand):
                 lines.append(f"NO EXISTE «{name}» (¿ya borrada?)")
                 continue
             actor_ids = list(
-                Actor.objects.filter(indigenous_group=group)
+                Actor.objects.filter(indigenous_groups=group)
                 .order_by("id").values_list("id", flat=True))
-            # El FK de Actor es CASCADE: sin vaciarlo, borrar la entrada
-            # borraría sus actores.
-            Actor.objects.filter(id__in=actor_ids).update(
-                indigenous_group=None)
+            # Borrar la entrada solo quita el vínculo con sus actores.
             group_id = group.id
             group.delete()
             lines.append(
-                f"BORRADA #{group_id} «{name}»: {len(actor_ids)} actores "
-                f"pasados a null ({', '.join(map(str, actor_ids)) or '-'})")
+                f"BORRADA #{group_id} «{name}»: quitada de {len(actor_ids)} "
+                f"actores ({', '.join(map(str, actor_ids)) or '-'})")
 
         for name, note in TO_RECLASSIFY:
             group = self.get(name)

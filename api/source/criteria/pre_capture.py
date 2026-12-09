@@ -4,8 +4,7 @@ from source.models import (
     Article, ScrapedRecord, Note)
 from source.base_models import (
     NoteBase, NoteHydrated, MentionBase, EventBase, ImpactBase, ProjectDataBase,
-    ActorBase, StatusHistoryBase, LocationFull, InterestFull,
-    ParticipantFull, FinalActorFull)
+    ActorBase, LocationFull, ParticipantFull, FinalActorFull)
 from source.criteria import BaseCriteriaManager
 from profile_auth.models import User
 
@@ -13,7 +12,7 @@ from profile_auth.models import User
 class PreCaptureManager(BaseCriteriaManager):
 
     prompt_name = "pre_capture"
-    version = "v3"
+    version = "v4"
     seconds_cache = 10
 
     def __init__(
@@ -74,22 +73,37 @@ class PreCaptureManager(BaseCriteriaManager):
 
         class ActorFinal(ParagraphReference, ActorBase):
             belongs_str: List[BelongsEnum] = []
-
-        class StatusHistoryFinal(ParagraphReference, StatusHistoryBase):
-            pass
+            interest_text: str = Field(max_length=300)
 
         class FinalMentionBase(MentionBase):
             project_full: ProjectDataFinal
             impacts: List[ImpactFinal]
             events: List[EventFinal]
             actors: List[ActorFinal]
-            status_history: List[StatusHistoryFinal]
 
         class FinalNoteBase(NoteBase):
             root: List[FinalMentionBase]
 
         # model_schema = FinalNoteBase.model_json_schema()
         return FinalNoteBase
+
+    def get_run_meta(self) -> dict:
+        """What produced this precapture: prompt, model, usage and date.
+
+        The usage comes from the response the request object keeps, so no
+        second call is made.
+        """
+        from django.utils import timezone
+        request = self.classify_request
+        usage = getattr(request.response, "usage_metadata", None)
+        return {
+            "prompt_name": self.prompt_name,
+            "prompt_version": self.version,
+            "model": request.engine,
+            "usage": usage.model_dump(exclude_none=True, mode="json")
+            if usage else None,
+            "date": timezone.now().isoformat(),
+        }
 
     def get_additional_content(self, article: Article) -> str:
         additional = ""
@@ -114,16 +128,14 @@ class PreCaptureManager(BaseCriteriaManager):
         from classify.models import Belong
         from space_time.models import State, Municipality, Locality
         from impact.models import ImpactType
-        from project.models import StatusProject
 
         belongs_dict = {b.name: b.id for b in Belong.objects.all()}
         states_dict = {st.short_name: st.id for st in State.objects.all()}
         impact_types_dict = {it.name: it.id for it in ImpactType.objects.all()}
-        status_project_dict = {
-            sp.name.lower(): sp.id for sp in StatusProject.objects.all()}
 
         if json_criteria:
             article.pre_capture = json_criteria
+            article.pre_capture_meta = self.get_run_meta()
             article.save()
         else:
             json_criteria = article.pre_capture
@@ -184,7 +196,7 @@ class PreCaptureManager(BaseCriteriaManager):
                 )
                 participant_full = ParticipantFull(
                     participant_group=participant_group,
-                    interests=[InterestFull(text=actor.interest_text)],
+                    interest_text=actor.interest_text,
                     actor_full=actor_full,
                     paragraphs=actor.paragraphs,
                 )
@@ -202,11 +214,6 @@ class PreCaptureManager(BaseCriteriaManager):
                 if event_map:
                     event.event_group = event_map["event_group"]
                     event.purpose = event_map.get("purpose", None)
-
-            for status_history in mention.status_history:
-                status_text = status_history.status_project_text.lower()
-                if status_project := status_project_dict.get(status_text):
-                    status_history.status_project = status_project
 
             mention.project_full.locations = map_locations(
                 mention.project_full.locations)

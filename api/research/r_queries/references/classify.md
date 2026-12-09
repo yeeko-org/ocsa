@@ -1,6 +1,6 @@
 # Catálogos transversales
 
-Catálogos usados por varias entidades del sistema: sectores, tipos de participación, pertenencias, países, grupos indígenas e intereses. La mayoría tiene `status_validation` (FK por nombre a `work_flux_statuscontrol`); **por defecto no se filtra** al consultar.
+Catálogos usados por varias entidades del sistema: sectores, tipos de participación, pertenencias, países y pueblos indígenas. La mayoría tiene `status_validation` (FK por nombre a `work_flux_statuscontrol`); **por defecto no se filtra** al consultar.
 
 ## Sectores de actores (dos niveles)
 
@@ -52,7 +52,6 @@ Agrupa tipos afines.
 | `name` | text | |
 | `position` | text | `support`, `oppose`, `neutral`, `other`, `undefined` |
 | `participant_group_id` | integer → `classify_participantgroup.id` | |
-| `required_interests` | bool | Si exige registrar el interés del participante |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` | |
 
 La **posición** del participante se lee de `position` del tipo. Un participante puede tener varios tipos en `actor_participant_participant_types`, por lo que la posición se evalúa por cada tipo, no al nivel del actor.
@@ -72,7 +71,7 @@ Catálogo plano, cerrado. Etiquetas que marcan condición del actor (afectado, h
 
 Relación con actor: M2M mediante `actor_actor_belongs`.
 
-## Grupo indígena
+## Pueblos indígenas
 
 ### `classify_indigenousgroup`
 
@@ -84,7 +83,7 @@ Catálogo plano.
 | `name` | text |
 | `status_validation_id` | text → `work_flux_statuscontrol.name` |
 
-Un actor referencia uno mediante `actor_actor.indigenous_group_id`.
+Un actor puede tener varios: M2M mediante `actor_actor_indigenous_groups` (`actor_id`, `indigenousgroup_id`).
 
 ## Países
 
@@ -97,37 +96,6 @@ Catálogo plano. Usado en dos contextos: países de origen del actor (M2M `actor
 | `id` | integer |
 | `name` | text |
 | `flag_emoji` | text |
-
-## Intereses (tres niveles)
-
-Sistema jerárquico para describir la motivación de un participante en el proyecto: **grupo → tipo → subtipo**.
-
-### `classify_interestgroup`
-
-| Columna | Tipo |
-|---------|------|
-| `id` | integer |
-| `name` | text |
-
-### `classify_interesttype`
-
-| Columna | Tipo |
-|---------|------|
-| `id` | integer |
-| `name` | text |
-| `interest_group_id` | integer → `classify_interestgroup.id` |
-| `status_validation_id` | text → `work_flux_statuscontrol.name` |
-
-### `classify_interestsubtype`
-
-| Columna | Tipo |
-|---------|------|
-| `id` | integer |
-| `name` | text |
-| `interest_type_id` | integer → `classify_interesttype.id` |
-| `status_validation_id` | text → `work_flux_statuscontrol.name` |
-
-Un `actor_interest` apunta a un subtipo (`interest_subtype_id`) y puede incluir texto libre en `text`.
 
 ## Ejemplos
 
@@ -146,17 +114,19 @@ GROUP BY tt.position
 ORDER BY n_participaciones DESC
 ```
 
-### Actores indígenas con su grupo y sector
+### Actores indígenas con su pueblo y sector
+
+Una fila por cada par actor-pueblo: un actor con dos pueblos sale dos veces.
 
 ```sql
 SELECT
     a.name,
-    ig.name AS grupo_indigena,
+    ig.name AS pueblo_indigena,
     s.name  AS sector
 FROM actor_actor a
-LEFT JOIN classify_indigenousgroup ig ON ig.id = a.indigenous_group_id
-LEFT JOIN classify_sector          s  ON s.id = a.sector_id
-WHERE a.indigenous_group_id IS NOT NULL
+JOIN actor_actor_indigenous_groups aig ON aig.actor_id = a.id
+JOIN classify_indigenousgroup      ig  ON ig.id = aig.indigenousgroup_id
+LEFT JOIN classify_sector          s   ON s.id = a.sector_id
 ```
 
 ## Trampas frecuentes

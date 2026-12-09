@@ -10,7 +10,7 @@ deja fuera, que es donde puede desalinearse del motor.
 
 from django.test import SimpleTestCase, TestCase
 
-from actor.migrate.common import text_normalizer
+from utils.universal import text_normalizer
 from space_time.legacy_names import (
     CONTAINED, EMPTY, EXACT, FILL, FUZZY, HOMONYM, NO_MATCH, NO_SCOPE,
     TEMPLATE_LOCALITY, TEMPLATE_MUNICIPALITY, TO_DETAILS, Candidate,

@@ -20,9 +20,8 @@ BULK_ACTIONS = ["massive_edit", "massive_patch"]
 def status_fields() -> tuple:
     """Los FK a StatusControl, derivados del catálogo de grupos.
 
-    `status_project` apunta a otro modelo y queda fuera justamente
-    porque no es un grupo. En caché: son cuatro filas que cambian una
-    vez por década, y un reinicio del proceso basta para releerlas.
+    En caché: son cuatro filas que cambian una vez por década, y un
+    reinicio del proceso basta para releerlas.
     """
     return tuple(
         group.field_name for group in StatusGroup.objects.all())

@@ -52,6 +52,16 @@ class ProjectFilter(FilterSet):
         field_name='locations', lookup_expr='isnull', exclude=True)
     geom_status = CharFilter(method='filter_geom_status')
     locations_pending = CharFilter(method='filter_locations_pending')
+    active_state = CharFilter(method='filter_active_state')
+
+    def filter_active_state(self, queryset, name, value):
+        conditions = {
+            'active': {'is_active': True},
+            'inactive': {'is_active': False},
+            'unset': {'is_active__isnull': True},
+        }
+        condition = conditions.get(value)
+        return queryset.filter(**condition) if condition else queryset
 
     def filter_locations_pending(self, queryset, name, value):
         condition = project_pending_q(value) if value else None
@@ -104,7 +114,6 @@ class ProjectFilter(FilterSet):
             'status_validation': ['exact'],
             'status_location': ['exact'],
             'megaproject_type': ['exact'],
-            'status_project': ['exact'],
             'is_grouper': ['exact'],
         }
 
@@ -139,7 +148,6 @@ class ProjectViewSet(
         "mentions__events",
         "mentions__impacts",
         "mentions__participants",
-        "mentions__participants__interests",
         "mentions__participants__actor",
         "mentions__participants__actor__belongs",
     ).distinct()
@@ -185,7 +193,9 @@ class ProjectViewSet(
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
         self.save_click_action(request, instance, 'updated')
-        serializer = self.get_serializer(instance, data=request.data)
+        serializer = self.get_serializer(
+            instance, data=request.data,
+            partial=kwargs.get('partial', False))
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
 
