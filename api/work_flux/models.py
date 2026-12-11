@@ -62,6 +62,22 @@ class StatusControl(models.Model):
         help_text="Ya no participa del flujo vivo: no se asigna ni se "
                   "ofrece; se conserva porque hay registros históricos "
                   "que lo usan.")
+    blocks_selection = models.BooleanField(
+        default=False, verbose_name="bloquea la selección de la entrada",
+        help_text="Las entradas de catálogo que están en este status no "
+                  "pueden elegirse como valor en los selectores del "
+                  "dashboard. No tiene que ver con asignar el status "
+                  "(eso es «seleccionable como destino»).")
+    show_warning = models.BooleanField(
+        default=False, verbose_name="muestra aviso",
+        help_text="Las entradas que están en este status muestran el ícono "
+                  "del status junto al valor elegido, como aviso de que "
+                  "requieren atención.")
+    is_default = models.BooleanField(
+        default=False, verbose_name="status por defecto",
+        help_text="Status que recibe un registro nuevo de este grupo al "
+                  "crearse a mano desde el dashboard. A lo más uno por "
+                  "grupo.")
     priority = models.IntegerField(default=0)
 
     def __str__(self):
@@ -71,6 +87,11 @@ class StatusControl(models.Model):
 
     class Meta:
         ordering = ["group", "order"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["group"], condition=models.Q(is_default=True),
+                name="one_default_status_per_group"),
+        ]
         verbose_name = "Status de control"
         verbose_name_plural = "Status de control (TODOS)"
 

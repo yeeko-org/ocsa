@@ -37,6 +37,7 @@ const props = defineProps({
         class="ml-3"
         v-tooltip="`Muestra Desplazamiento Forzado`"
       >
+        hiking
       </v-icon>
     </template>
   </HeaderCommon>

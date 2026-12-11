@@ -42,6 +42,7 @@ const props = defineProps({
   second_level: Boolean,
   two_columns: Boolean,
   emit_add: Boolean,
+  type_as_chip: Boolean,
 
   hide_pre_buttons: Boolean,
   note_id: Number,
@@ -461,13 +462,15 @@ const color_child_card = computed(() => {
                 :ref="el => setFormRef(el, index)"
                 :class="{'pre_item': item.path && !item.id}"
               >
-                <div class="d-flex flex-wrap">
+                <div class="d-flex flex-wrap toolbar_selects">
                   <SelectGroup
                     ref="selectGroupRef"
                     v-model="main_array[index]"
                     :filter_group_name="filter_group_name"
                     :main_collection="child_collection"
                     is_toolbar
+                    is_fluid
+                    :type_as_chip="type_as_chip"
                     :special_multiple="special_multiple"
                     :forced_level="forced_level"
                     :required="required_full_category"
@@ -621,5 +624,8 @@ const color_child_card = computed(() => {
 </template>
 
 <style scoped>
-
+/* A select left alone in its row must not span the whole toolbar. */
+.toolbar_selects > :deep(.v-input) {
+  max-width: 60%;
+}
 </style>

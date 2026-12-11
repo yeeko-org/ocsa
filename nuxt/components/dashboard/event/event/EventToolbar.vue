@@ -41,6 +41,7 @@ function validate(){
     child_relation_name="event"
     field="events"
     two_columns
+    type_as_chip
     color="lime"
     required_field="event_type"
     required_full_category

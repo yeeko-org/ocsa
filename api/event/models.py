@@ -10,6 +10,7 @@ class EventGroup(CatalogGroup):
         max_length=80, blank=True, null=True)
     is_conflict_related = models.BooleanField(default=False)
     show_position = models.BooleanField(default=False)
+    show_victims = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['order']

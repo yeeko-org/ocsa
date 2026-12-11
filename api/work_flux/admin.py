@@ -13,8 +13,8 @@ class StatusGroupAdmin(admin.ModelAdmin):
 class StatusControlAdmin(admin.ModelAdmin):
     list_display = [
         "public_name", "name", "group", "order", "is_public",
-        "open_editor", "open_selectable", "is_legacy", "color", "icon",
-        "priority"]
+        "open_editor", "open_selectable", "is_legacy", "blocks_selection",
+        "show_warning", "is_default", "color", "icon", "priority"]
     list_editable = ["order", "color", "icon", "priority"]
     list_filter = ["group"]
     list_select_related = ["group"]

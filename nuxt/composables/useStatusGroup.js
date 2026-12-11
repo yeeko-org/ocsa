@@ -57,6 +57,30 @@ export function statusPolicy(
 }
 
 /**
+ * Consultas sobre el catálogo completo de un grupo, para quien no tiene un
+ * solo registro sino muchos (las entradas de un select) o los campos de un
+ * schema. El grupo se acepta en cualquiera de los dos vocabularios.
+ */
+export function useStatusCatalog() {
+  const {status, status_dict} = storeToRefs(useMainStore())
+
+  const statusOf = (source, name) => {
+    const key = groupKeyOf(source)
+    if (!key || !name) return null
+    return status_dict.value[key]?.[name] || null
+  }
+
+  // Sin un status marcado `is_default` el campo queda sin asignar.
+  const defaultStatus = (source) => {
+    const key = groupKeyOf(source)
+    const rows = key ? status.value[key] || [] : []
+    return rows.find(st => st.is_default)?.name || null
+  }
+
+  return {statusOf, defaultStatus}
+}
+
+/**
  * Resuelve un grupo de status desde un objeto ya enriquecido o desde su
  * nombre en cualquiera de los dos vocabularios (`location` /
  * `status_location`), al modo de `DisplayGroup`.

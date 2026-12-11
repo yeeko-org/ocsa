@@ -2,6 +2,7 @@
 
 import StatusDetail from "~/components/dashboard/status/StatusDetail.vue";
 import Comments from "~/components/dashboard/common/utils/Comments.vue";
+import SelectGroup from "~/components/dashboard/common/select/SelectGroup.vue";
 import { patchElement } from "~/composables/save_elements.js";
 
 const props = defineProps({
@@ -23,6 +24,35 @@ function openLink(type) {
 }
 
 const loading_edition = ref(false)
+
+const levels = ['group', 'type', 'subtype']
+
+// The picker of the entry's parent level in its filter group. A many-to-many
+// parent (MegaprojectType) has its own editor, so it gets none here.
+const parent_picker = computed(() => {
+  const coll = props.final_collection_data
+  const fg = coll.filter_group
+  if (!fg)
+    return null
+  const short_level = coll.level.replace('category_', '')
+  const upper_names = levels.slice(0, levels.indexOf(short_level))
+    .map(level => fg[`category_${level}`])
+    .filter(Boolean)
+  const parent_name = upper_names.at(-1)
+  if (!parent_name)
+    return null
+  const field = coll.fields.find(f => f.related_snake_name === parent_name)
+  if (!field || field.relation_type === 'many_to_many')
+    return null
+  return {
+    filter_group_name: fg.key_name,
+    forced_level: short_level,
+    field: field.name,
+    required: !field.null,
+    // SelectGroup renders one select per level above the entry.
+    has_two_selects: upper_names.length > 1,
+  }
+})
 
 const emits = defineEmits(['update-status', 'update-comments'])
 
@@ -48,6 +78,10 @@ function saveStatus(new_status, group) {
   <v-card-text
     class="d-flex flex-wrap"
   >
+    <!-- Orders leave gaps on purpose (1 name row, 2 alternative names,
+      3 parent, 4 icon/color; description 7, help text 9): a {Model}Edit
+      column defaults to col_order 5, but can set its own order to land
+      anywhere among these. -->
     <v-row>
       <v-col
         cols="12"
@@ -98,7 +132,8 @@ function saveStatus(new_status, group) {
       <v-col
         v-if="final_collection_data.has.alternative_names"
         cols="12"
-        class="d-flex pa-0"
+        md="6"
+        class="pa-0"
         order="2"
       >
         <v-text-field
@@ -111,17 +146,33 @@ function saveStatus(new_status, group) {
         />
       </v-col>
       <v-col
-        v-if="final_collection_data.has.icon || final_collection_data.has.color"
-        cols="12"
-        class="d-flex pa-0"
+        v-if="parent_picker"
+        cols="6"
+        :md="parent_picker.has_two_selects ? 6 : 4"
+        class="d-flex flex-wrap pa-0"
         order="3"
       >
+        <SelectGroup
+          v-model="full_main"
+          :filter_group_name="parent_picker.filter_group_name"
+          :main_collection="final_collection_data"
+          :field="parent_picker.field"
+          :forced_level="parent_picker.forced_level"
+          :required="parent_picker.required"
+          is_fluid
+        />
+      </v-col>
+      <v-col
+        v-if="final_collection_data.has.icon"
+        cols="4"
+        md="3"
+        class="pa-0"
+        order="4"
+      >
         <v-text-field
-          v-if="final_collection_data.has.icon"
           v-model="full_main.icon"
           label="Ícono (material icons)"
           variant="outlined"
-          style="max-width: 260px;"
           :rules="[rules.required]"
         >
           <template v-slot:append>
@@ -131,13 +182,18 @@ function saveStatus(new_status, group) {
             >open_in_new</v-icon>
           </template>
         </v-text-field>
+      </v-col>
+      <v-col
+        v-if="final_collection_data.has.color"
+        cols="4"
+        md="3"
+        class="pa-0"
+        order="4"
+      >
         <v-text-field
-          v-if="final_collection_data.has.color"
           v-model="full_main.color"
           label="Color"
           variant="outlined"
-          class="ml-6"
-          style="max-width: 220px;"
           :rules="[rules.required]"
         >
           <template v-slot:append>
@@ -155,7 +211,7 @@ function saveStatus(new_status, group) {
         v-if="final_collection_data.has.description
           && final_collection_data.name_field !== 'description'"
         cols="12"
-        class="d-flex pa-0"
+        class="pa-0"
         order="7"
       >
         <v-textarea
@@ -163,17 +219,16 @@ function saveStatus(new_status, group) {
           label="Descripción"
           rows="1"
           auto-grow
-          class="mr-2"
           variant="outlined"
         ></v-textarea>
       </v-col>
       <v-col
+        v-if="final_collection_data.has.help_text"
         cols="12"
-        class="d-flex pa-0"
+        class="pa-0"
         order="9"
       >
         <v-textarea
-          v-if="final_collection_data.has.help_text"
           v-model="full_main.help_text"
           class="mb-4"
           label="Texto visible de ayuda"

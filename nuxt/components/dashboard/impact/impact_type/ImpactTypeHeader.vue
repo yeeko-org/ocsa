@@ -28,7 +28,7 @@ const props = defineProps({
       <HeaderChip
         class="ml-3"
         :count="main.mentions_count"
-        collection_name="note"
+        collection_name="impact"
       />
       <HeaderChip
         v-if="main.impact_subtype_count"

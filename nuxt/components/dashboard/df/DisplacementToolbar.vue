@@ -9,7 +9,7 @@ import {useMainStore} from "~/store/index.js";
 const mainStore = useMainStore()
 
 const {
-  internal_displacement, displacement_event_types, displacement_impact_types
+  dimensions_dict, displacement_event_types, displacement_impact_types
 } = storeToRefs(mainStore)
 
 const props = defineProps({
@@ -32,6 +32,8 @@ const show_displacement = computed(() => {
     ? displacement_event_types.value.includes(props.event_type)
     : displacement_impact_types.value.includes(props.impact_type)
 })
+
+const dimensionOf = (item) => dimensions_dict.value[item.dimension] || {}
 
 </script>
 
@@ -94,14 +96,14 @@ const show_displacement = computed(() => {
       </div>
       <div class="d-flex flex-wrap">
         <LocationMex
-          v-if="item.dimension === internal_displacement.id"
+          v-if="dimensionOf(item).show_states"
           v-model:state="displacements[index].destination_state"
           v-model:municipality="displacements[index].destination_municipality"
           v-model:locality="displacements[index].destination_locality"
           clearable
         />
         <SelectGroup
-          v-else-if="item.dimension"
+          v-else-if="dimensionOf(item).show_countries"
           v-model="displacements[index]"
           filter_group_name="countries"
           main_collection_name="displacement"

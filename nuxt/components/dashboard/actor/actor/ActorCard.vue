@@ -15,6 +15,11 @@ const props = defineProps({
 
 // const full_main = defineModel({type: Object, required: true})
 
+// An actor of the AI pre-capture is not saved yet: it has no id and brings
+// the AI's free-text sector instead of a catalog one.
+const from_pre_capture = computed(() =>
+  !props.full_main.id && !!props.full_main.sector_text)
+
 const full_belongs = computed(() => {
   return {belongs: props.full_main.belongs.map(b => ({"key_name": b}))}
 })
@@ -35,8 +40,7 @@ const full_belongs = computed(() => {
         class="mr-2 d-flex"
       >
         <div
-          v-if="full_main.status_validation === 'yk_proposed'
-          && full_main.sector_text"
+          v-if="from_pre_capture"
           class="px-3"
         >
           {{ full_main.sector_text }}
@@ -57,11 +61,10 @@ const full_belongs = computed(() => {
         />
       </div>
       <StatusChip
-        v-if="full_main.status_validation && !is_simple"
+        v-if="full_main.status_validation && !from_pre_capture && !is_simple"
         :main="full_main"
         collection="validation"
-        class="mb-1 mr-2"
-        only_icon
+        class="mb-1 mr-2 ml-1"
         x_small
         hide_details
       />

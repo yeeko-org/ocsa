@@ -7,7 +7,8 @@ Nuxt 3 + Vuetify 4, Pinia for state, consuming the Django API in `api/`. Domain,
 Package manager is pnpm (`packageManager` in `package.json`; the lockfile is gitignored) — never `npm i`.
 
 - `pnpm test` — Vitest, pinned to 3.x on purpose: vite 5 rejects vitest 4.
-- `pnpm build` — the only static check there is; no lint script.
+- `pnpm build` — the only static check there is; no lint script. Never run it while a `pnpm dev` is up on this checkout: it regenerates the shared `.nuxt/` and leaves that server answering 503 until restarted. Ricardo keeps one running, so a delegate skips the build and says so.
+- `pnpm dev` serves **https**://localhost:3000 (mkcert certificates, see `nuxt.config.ts`); plain http does not answer. In a browser check, wait for hydration before typing or clicking: earlier input is silently lost.
 
 ## Architecture
 
@@ -22,13 +23,15 @@ Package manager is pnpm (`packageManager` in `package.json`; the lockfile is git
 - `store/geo.js` — geographic hierarchy (states → municipalities → localities), uses Composition API setup() pattern unlike the other Options API stores.
 
 ### Collections & Filters
-Each data domain is a "collection" (e.g. `actores`, `proyectos`, `eventos`). Catalogs have filter groups with hierarchical categories built via D3 `stratify()` in `composables/nodes.js`. `calculateNewCats()` rebuilds the tree after any catalog mutation. Lists are fetched by `components/dashboard/CollectionDisplay.vue`, with its state (`results`, `final_filters`, `loading_fetch`) local to the component and an 800 ms debounce on search.
+Each data domain is a "collection" (e.g. `actores`, `proyectos`, `eventos`). Catalogs have filter groups with hierarchical categories built via D3 `stratify()` in `composables/nodes.js`. `calculateNewCats()` rebuilds the tree after any catalog mutation. Lists are fetched by `components/dashboard/CollectionDisplay.vue` (skill `dashboard-collections`, §3).
 
 ### Component Conventions
-- Files named `{Model}{Header|Sheet|Edit|EditSimple|Card}.vue` under `components/dashboard/{app_label}/{snake_name}/` are loaded by name convention, with the path built at runtime: **nothing imports them, and that is normal**.
+- Files named `{Model}{Header|Sheet|Edit|EditSimple|Card}.vue` under `components/dashboard/{app_label}/{snake_name}/` are loaded by name convention through `composables/useDynamicComponent.js`, with the path built at runtime: **nothing imports them, and that is normal**.
 - **Warning**: a grep with zero importers on those files does NOT mean dead code. Never rename, move, delete or refactor them without reading the skill first.
 - All the detail (suffixes, resolvers, fallbacks, props, emits, filters, massive edit, CRUD contract) lives in the `dashboard-collections` skill.
 - CRUD is entirely dialog-driven: `DialogEdit`, `DialogDelete`, `DialogSearch`. The generic `EditCommon` shows a save response's `message` as the snackbar (replacing the default text) and renders a 400 carrying `detail`/`reason` as plain text.
+- The generic frame (`common/generic/EditCommonFields.vue`) already renders a catalog entry's parent picker, and its `order` / `col_order` scale is deliberate: skill `dashboard-collections`, §2.
+- What a select does with an entry by its status, and the default status of a record created from a list, come from `StatusControl` flags, not from a status name written in the component: skill `dashboard-collections`, §4.
 
 ### Maps
 Mapbox GL (`mapbox-gl` + `@mapbox/mapbox-gl-draw`) used in `pages/mapa.vue` and `components/map/`.

@@ -8,7 +8,7 @@ Registro detallado del desplazamiento de personas o comunidades asociado a un im
 
 ## Catálogos
 
-**`Dimension`** — Interno; Internacional.
+**`Dimension`** — Interno; Internacional. Sus banderas `show_states` y `show_countries` deciden si el destino se captura como estado, municipio y localidad o como país.
 
 **`PopulationSize`** — Individuos y/o Familias; Masivo (Comunidades enteras).
 

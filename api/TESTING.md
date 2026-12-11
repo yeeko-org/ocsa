@@ -314,8 +314,6 @@ python -I .claude/diagnostics/fetch_inpi_states.py --cacert /tmp/inpi_dl/bundle.
 
 Todo lo que los diagnósticos necesitan vive en `.env`: `PROXY_KEY` para el scraping vía proxy, `PRESSREADER_USER`/`PRESSREADER_PASS` para Proceso, `GEMINI_API_KEY` para el pipeline de criterios. No hay credenciales de prueba separadas: los diagnósticos golpean servicios reales.
 
-Para entrar al dashboard local en el navegador hacen falta usuarios de la base local: están en `../docs/keys/local-dashboard-credentials.md` (submódulo privado). Ningún valor se escribe fuera de `docs/`.
-
 ## Cuidados al ejercitar el pipeline
 
 - **El scraping gasta.** El proxy se cobra por tráfico y PressReader tiene un slot de sesión único; correr diagnósticos en bucle tiene costo real.

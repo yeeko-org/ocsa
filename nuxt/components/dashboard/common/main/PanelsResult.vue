@@ -8,9 +8,11 @@ import {useMainStore} from "~/store/index.js";
 import {
   mergeErrorText, mergeFailureText, mergeSuccessText,
 } from "~/composables/merge_messages.js";
+import {useStatusCatalog} from "~/composables/useStatusGroup.js";
 
 const mainStore = useMainStore()
 const { mergeSimple } = mainStore
+const { defaultStatus } = useStatusCatalog()
 
 const props = defineProps({
   results: Array,
@@ -95,10 +97,9 @@ function addItem() {
     if (field.default !== undefined && field.default !== null)
       element_to_edit.value[field.name] = field.default
     else if (field.related_model === 'StatusControl'){
-      if (field.name === 'status_validation')
-        element_to_edit.value[field.name] = 'proposed'
-      else if (field.name === 'status_register')
-        element_to_edit.value[field.name] = 'draft'
+      const default_status = defaultStatus(field.name)
+      if (default_status)
+        element_to_edit.value[field.name] = default_status
     }
   })
   dialog_edit.value = true

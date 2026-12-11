@@ -34,8 +34,8 @@ const props = defineProps({
     <template #details>
       <HeaderChip
         class="ml-3"
-        :count="main.mentions_count"
-        collection_name="note"
+        :count="main.impacts_count"
+        collection_name="impact"
       />
     </template>
   </HeaderCommon>

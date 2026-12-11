@@ -4,7 +4,7 @@ import {createPinia, setActivePinia} from 'pinia'
 import {useMainStore} from '~/store'
 import {useAuthStore} from '~/store/auth.js'
 import {
-  useStatusGroup, statusPolicy, groupKeyOf,
+  useStatusGroup, useStatusCatalog, statusPolicy, groupKeyOf,
 } from '~/composables/useStatusGroup.js'
 
 const GROUPS = [
@@ -158,5 +158,31 @@ describe('useStatusGroup', () => {
       useStatusGroup('location', {record})
     expect(is_readonly.value).toBe(false)
     expect(isSelectable(LEGACY)).toBe(true)
+  })
+})
+
+describe('useStatusCatalog', () => {
+  // Solo DEFAULT lleva `is_default`: es el discriminante de defaultStatus.
+  const DEFAULT = {...DRAFT, name: 'pending', is_default: true}
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    fillStore()
+    useMainStore().status.validation = [APPROVED, DEFAULT]
+  })
+
+  it('statusOf acepta los dos vocabularios y no inventa filas', () => {
+    const {statusOf} = useStatusCatalog()
+    expect(statusOf('validation', 'finished')).toEqual(APPROVED)
+    expect(statusOf('status_validation', 'pending')).toEqual(DEFAULT)
+    expect(statusOf('validation', 'nope')).toBe(null)
+    expect(statusOf('unknown', 'finished')).toBe(null)
+  })
+
+  it('defaultStatus da la fila marcada o null si el grupo no tiene', () => {
+    const {defaultStatus} = useStatusCatalog()
+    expect(defaultStatus('validation')).toBe('pending')
+    expect(defaultStatus('status_validation')).toBe('pending')
+    expect(defaultStatus('location')).toBe(null)
   })
 })

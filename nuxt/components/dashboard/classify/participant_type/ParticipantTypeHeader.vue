@@ -20,7 +20,6 @@ const props = defineProps({
       <DisplayGroup
         filter_group_name="participant_types"
         :main_object="main"
-        main_collection_name="participan_type"
         forced_level="subtype"
       />
     </template>

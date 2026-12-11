@@ -32,7 +32,7 @@ const props = defineProps({
     :clearable="is_filter"
     :hide-details="is_filter"
     :density="is_filter ? 'compact' : 'default'"
-    style="max-width: 300px; min-width: 200px;"
+    style="max-width: 400px; min-width: 300px;"
     class="ml-2"
   >
   </v-select>

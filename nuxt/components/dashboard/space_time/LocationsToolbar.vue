@@ -5,6 +5,7 @@ import ToolbarCommon from "~/components/dashboard/capture/ToolbarCommon.vue";
 import StatusDetail from "~/components/dashboard/status/StatusDetail.vue";
 
 import LocationEdit from "~/components/dashboard/space_time/location/LocationEdit.vue";
+import {useStatusCatalog} from "~/composables/useStatusGroup.js";
 
 const props = defineProps({
   main_collection_name: String,
@@ -12,6 +13,15 @@ const props = defineProps({
 })
 // const full_main = defineModel({type: Object, required: true})
 const locations = defineModel({type: Array, required: true})
+
+const { defaultStatus } = useStatusCatalog()
+const additional_fields = computed(() => {
+  const status_location = defaultStatus('status_location')
+  return {
+    type_location: 'point',
+    ...(status_location ? {status_location} : {}),
+  }
+})
 </script>
 
 <template>
@@ -24,7 +34,7 @@ const locations = defineModel({type: Array, required: true})
     color="blue-grey"
     forced_level="group"
     :parent_id="parent_id"
-    :additional_fields="{'status_location': 'empty', 'type_location': 'point'}"
+    :additional_fields="additional_fields"
   >
     <template #rows_init="{item, index}">
       <div class="d-flex align-start align-self-start">

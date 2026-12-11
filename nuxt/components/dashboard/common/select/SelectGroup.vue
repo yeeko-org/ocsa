@@ -21,6 +21,8 @@ const props = defineProps({
 
   is_filter: Boolean,
   is_toolbar: Boolean,
+  type_as_chip: Boolean,
+  is_fluid: Boolean,
   special_multiple: Boolean,
   width: Number,
   subtype_class: String,
@@ -191,6 +193,15 @@ const nodes = computed(() => {
   return data
 })
 
+// Without a group level the toolbar chip can stand for the type node
+// instead, and its select goes away. Only while that node is known: with
+// no type yet the select is the only way to choose one.
+const type_chip_object = computed(() => {
+  if (!props.is_toolbar || !props.type_as_chip || level_names.value.group)
+    return null
+  return nodes.value.type?.data || null
+})
+
 const group_object = computed(() => {
   return nodes.value.group
     ? nodes.value.group.data
@@ -276,7 +287,7 @@ const type_label = computed(() => {
 const display_type = computed(() => {
   // v-if="level_names.type && (forced_level ? (
   // main_object[level_names.type] || type_items) : true)"
-  if (!level_names.value.type)
+  if (!level_names.value.type || type_chip_object.value)
     return false
   return props.forced_level
     ? (main_object.value[level_names.value.type] || type_items.value)
@@ -461,6 +472,15 @@ function changeSubtypeValue(value){
         >
           {{ group_object.name }}
         </v-chip>
+        <v-chip
+          v-else-if="type_chip_object"
+          class="mr-3"
+          :color="type_chip_object.color"
+          min-width="150"
+          :prepend-icon="type_chip_object.icon"
+        >
+          {{ type_chip_object.name }}
+        </v-chip>
         <v-chip v-else variant="outlined" color="grey" min-width="150" label>
           {{ final_main_collection.name }}
         </v-chip>
@@ -476,6 +496,7 @@ function changeSubtypeValue(value){
     :level_name="level_names.group"
     :is_filter="is_filter"
     :main_width="width || 200"
+    :is_fluid="is_fluid"
     :items="filter_group_data.category_groups"
     :label="collections.group.name"
     class="mr-2"
@@ -489,6 +510,7 @@ function changeSubtypeValue(value){
     :level_name="type_field"
     :is_filter="is_filter"
     :main_width="main_width"
+    :is_fluid="is_fluid"
     :items="type_items"
     :label="type_label"
     :is_multiple="category_is_multiple"
@@ -505,6 +527,7 @@ function changeSubtypeValue(value){
     :level_name="subtype_field"
     :is_filter="is_filter"
     :main_width="main_width"
+    :is_fluid="is_fluid"
     :item_value="subtype_key"
     :items="subtype_items"
     :class="subtype_class"

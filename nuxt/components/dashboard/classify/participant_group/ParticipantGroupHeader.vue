@@ -18,7 +18,7 @@ const props = defineProps({
     <template #details>
       <HeaderChip
         :count="main.participant_types_count"
-        collection_name="participant_group"
+        collection_name="participant_type"
         class="ml-2"
         color="blue"
         horizontal

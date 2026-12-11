@@ -35,7 +35,7 @@ const log_lines = computed(() => {
 
 <template>
   <div class="d-flex align-center flex-wrap mb-2">
-    <span class="text-grey-darken-1 mr-2">Está activo:</span>
+    <span class="text-grey-darken-1 mr-2">Status:</span>
     <ActiveStatusToggle v-model="full_main.is_active">
       <!-- Sin estatus, el resumen del historial ayuda a definirlo; con
         estatus, la fecha basta y el detalle queda en el diálogo. -->

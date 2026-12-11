@@ -3,7 +3,9 @@
 import EditCommon from "~/components/dashboard/common/generic/EditCommon.vue"
 import MassiveEdit from "~/components/dashboard/common/MassiveEdit.vue"
 import PanelList from "~/components/dashboard/common/main/PanelList.vue"
-import {shallowRef} from "vue"
+import {
+  useDynamicComponent, declaredProps,
+} from "~/composables/useDynamicComponent.js"
 
 const props = defineProps({
   collection_data: {type: Object, required: true},
@@ -25,15 +27,7 @@ const is_open = defineModel('open', {type: Boolean, default: false})
 const emits = defineEmits([
   'close-dialog', 'item-saved', 'merge-items', 'massive-finish'])
 
-const edit_component = shallowRef('')
-const sheet_component = shallowRef('')
 const editCommonRef = ref(null)
-
-const route_key = computed(() => props.collection_data.app_label)
-const snake_name = computed(() => props.collection_data.snake_name)
-const edit_name = computed(() => `${props.collection_data.model_name}Edit`)
-const sheet_name = computed(
-    () => `${props.collection_data.model_name}Sheet`)
 
 const title = computed(() => {
   if (props.edit_type.title) return props.edit_type.title
@@ -42,29 +36,13 @@ const title = computed(() => {
     : `Agregar ${props.collection_data.name}`
 })
 
-import(`~/components/dashboard/${route_key.value}/${snake_name.value}/${edit_name.value}.vue`)
-  .then(module => {
-    edit_component.value = module.default
-  })
-  .catch(e => {
-    import(`~/components/dashboard/common/generic/EditGeneric.vue`)
-      .then(module => {
-        edit_component.value = module.default
-      })
-  })
+const edit_component = useDynamicComponent(props.collection_data, 'Edit')
+const sheet_component = props.show_sheet
+  ? useDynamicComponent(props.collection_data, 'Sheet')
+  : null
 
-if (props.show_sheet) {
-  import(`~/components/dashboard/${route_key.value}/${snake_name.value}/${sheet_name.value}.vue`)
-    .then(module => {
-      sheet_component.value = module.default
-    })
-    .catch(e => {
-      import(`~/components/dashboard/common/generic/SheetCommon.vue`)
-        .then(module => {
-          sheet_component.value = module.default
-        })
-    })
-}
+const edit_props = computed(() => declaredProps(
+  edit_component.value, {collection_data: props.collection_data}))
 
 function closeDialog() {
   is_open.value = false
@@ -137,7 +115,7 @@ defineExpose({finishSave, stopSaving})
             <component
               :is="edit_component"
               v-model="full_main"
-              :is_edit="!!full_main?.id"
+              v-bind="edit_props"
             />
           </template>
         </EditCommon>

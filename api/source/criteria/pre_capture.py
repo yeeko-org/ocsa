@@ -43,12 +43,12 @@ class PreCaptureManager(BaseCriteriaManager):
         from pydantic import Field, BaseModel
         from impact.models import ImpactType
         from classify.models import Belong
+        from work_flux.selection import choosable_without_warning
         # from space_time.models import State
 
         # states = State.objects.all().values_list("short_name", flat=True)
         # StatesEnum = enum.Enum("StatesEnum", { state: state for state in states })
-        impact_types = ImpactType.objects.filter(
-            status_validation_id='validated')
+        impact_types = choosable_without_warning(ImpactType.objects.all())
         impact_type_dict = {it.name: it.name for it in impact_types}
         ImpactTypeEnum = enum.Enum(
             "ImpactTypeEnum", impact_type_dict)

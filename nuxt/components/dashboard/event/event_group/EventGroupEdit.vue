@@ -1,8 +1,6 @@
 <script setup>
 
 const props = defineProps({
-  is_massive_edit: Boolean,
-  is_edit: Boolean,
   col_order: {
     type: Number,
     default: 5,
@@ -14,21 +12,27 @@ const emits = defineEmits(['item-saved'])
 
 <template>
   <v-col
-    cols="12"
-    class="d-flex pa-0"
-   :order="col_order"
+    cols="6"
+    md="3"
+    class="pa-0"
+    :order="col_order"
   >
     <v-text-field
       v-model="full_main.model_origin"
       label="Modelo origen"
       variant="outlined"
       readonly
-      style="max-width: 340px;"
     />
+  </v-col>
+  <v-col
+    cols="6"
+    md="4"
+    class="pa-0"
+    :order="col_order"
+  >
     <v-switch
       v-model="full_main.show_position"
       label="Desplegar Intención de Mecanismo"
-      class="ml-4"
       color="accent"
       append-icon="double_arrow"
     />

@@ -21,7 +21,7 @@ Hecho narrado en la nota que afecta al proyecto o a sus actores. Los eventos se 
 
 ## Catálogos
 
-**`EventGroup`** (CatalogGroup) — los 4 grupos descritos arriba. Tiene `is_conflict_related` y `show_position` (si aplica posicionar actores).
+**`EventGroup`** (CatalogGroup) — los tres grupos de la tabla (el legal se parte en dos por `purpose`). Tiene `is_conflict_related`, `show_position` (si aplica posicionar actores) y `show_victims` (sus eventos capturan el conteo de víctimas; hoy solo Violencia).
 
 **`EventType`** (CatalogType → EventGroup) — tipo concreto dentro del grupo (ej. "Protesta", "Bloqueo", "Amparo", "Amenaza"). `has_displacement` indica si puede generar un `Displacement`.
 

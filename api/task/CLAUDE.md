@@ -6,9 +6,9 @@ Measures how much each user works on the platform without anyone logging a workd
 
 - **`ClickHistory`** — one row per relevant interaction with a record: `user`, `date_start` (`auto_now_add`; it is the only timestamp, there is no end), `action` (`opened` / `created` / `updated` / `mention_child`) and four optional, mutually exclusive FKs that say what was acted on: `note`, `article`, `project`, `location`. Clicks are never deleted: those four FKs are `SET_NULL` and, when the record is deleted, a `pre_delete` signal (`signals.py`) leaves its trace in `deleted_origin` (model, id, label, date; for locations, also their project); `user` is `PROTECT`. A migration that deletes with historical models does not fire the signal and must write the trace itself.
 - **`OfflineTask`** — work declared by hand that leaves no trace on the platform: `date_start`, `date_end`, `activity_type` (`OFFLINE_TYPES`: reunión semanal, reunión, capacitación, otro), optional `name`, M2M `users` (one task can cover several people) and `user_added`.
-- **`ScrapedRecord`** — third input, lives in `api/source/models.py:230`: each scraping block has real `user`, `date_start` and `date_end`.
+- **`ScrapedRecord`** — third input, lives in `api/source/models.py::ScrapedRecord`: each scraping block has real `user`, `date_start` and `date_end`.
 
-Clicks are not created by the front: the server writes them from `ClickHistoryMixin` (`api/api/views/common_views.py:60`), which each ViewSet enables by declaring `click_actions`. Today only `ArticleViewSet` (`opened`), `NoteViewSet` (`opened`, `updated`), `ProjectViewSet` (`opened`, `created`, `updated`) and mention creations, which are attributed to the parent note with the `mention_child` action. The short list is intentional: every extra action inflates the hours.
+Clicks are not created by the front: the server writes them from `ClickHistoryMixin` (`api/api/views/common_views.py::ClickHistoryMixin`), which each ViewSet enables by declaring `click_actions`. Today only `ArticleViewSet` (`opened`), `NoteViewSet` (`opened`, `updated`), `ProjectViewSet` (`opened`, `created`, `updated`) and mention creations, which are attributed to the parent note with the `mention_child` action. The short list is intentional: every extra action inflates the hours.
 
 ## How hours are derived
 

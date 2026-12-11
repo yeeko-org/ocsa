@@ -7,3 +7,6 @@
 
 # Capturas y artefactos de verificación en navegador
 nuxt/.claude/
+
+# Material desechable de las sesiones
+.claude/scratch/

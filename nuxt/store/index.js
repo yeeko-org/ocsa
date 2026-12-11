@@ -635,10 +635,11 @@ export const useMainStore = defineStore('main', {
         return obj
       })
     },
-    event_group_violence(state) {
+    event_group_show_victims(state) {
       if (!state.cats)
-        return {}
-      return state.cats.event_group.find(eg => eg.name.toLowerCase().includes('violencia') )
+        return []
+      return state.cats.event_group.filter(eg => eg.show_victims)
+        .map(eg => eg.id)
     },
     // purpose
     displacement_event_types(state) {
@@ -653,10 +654,13 @@ export const useMainStore = defineStore('main', {
       const has_dis = state.cats.impact_type.filter(et => et.has_displacement)
       return has_dis.map(et => et.id)
     },
-    internal_displacement(state) {
+    dimensions_dict(state) {
       if (!state.cats)
         return {}
-      return state.cats.dimension.find(d => d.name.includes('nterno'))
+      return state.cats.dimension.reduce((obj, dimension) => {
+        obj[dimension.id] = dimension
+        return obj
+      }, {})
     },
     other_discarded_reason(state) {
       if (!state.cats)

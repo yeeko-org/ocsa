@@ -66,7 +66,7 @@ const width = computed(() => {
         <template v-slot:prepend v-if="item.raw.icon">
           <v-icon
             color="primary"
-            :icon="item.raw.icon || 'trip_origin'"
+            :icon="item.raw.icon"
           ></v-icon>
         </template>
       </v-list-item>
@@ -77,7 +77,7 @@ const width = computed(() => {
         v-if="item.raw.icon"
         color="primary"
         size="24"
-        :icon="item.raw.icon || 'trip_origin'"
+        :icon="item.raw.icon"
         class="mr-2"
       ></v-icon>
       <span

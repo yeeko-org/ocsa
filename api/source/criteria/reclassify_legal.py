@@ -2,6 +2,7 @@ from typing import List, Type, Annotated
 from source.models import Article
 from source.criteria import BaseCriteriaManager
 from profile_auth.models import User
+from work_flux.selection import choosable_without_warning
 
 # EventGroup.id del grupo "Mecanismos legales" (ver skill ocs-entities y
 # event_group_mapping en source/base_models.py).
@@ -67,9 +68,8 @@ class ReclassifyLegalManager(BaseCriteriaManager):
 
     def _build_catalog_block(self) -> str:
         from event.models import EventType
-        legals = EventType.objects.filter(
-            event_group_id=LEGAL_GROUP_ID,
-            status_validation_id='validated',
+        legals = choosable_without_warning(
+            EventType.objects.filter(event_group_id=LEGAL_GROUP_ID)
         ).order_by('order', 'name')
         lines = ["## CATÁLOGO DE MECANISMOS LEGALES (elige solo de aquí)"]
         for et in legals:
@@ -114,7 +114,7 @@ class ReclassifyLegalManager(BaseCriteriaManager):
         return "\n".join(lines)
 
     # ------------------------------------------------------------------
-    # Esquema de respuesta: Enum dinámico de los 18 tipos validated
+    # Esquema de respuesta: Enum de los mecanismos legales elegibles sin aviso
     # ------------------------------------------------------------------
     def get_schema_class(self, p_count: int) -> Type:
         import enum
@@ -122,10 +122,8 @@ class ReclassifyLegalManager(BaseCriteriaManager):
         from event.models import EventType
         from source.base_models import LegalReclassifyItemBase
 
-        legals = EventType.objects.filter(
-            event_group_id=LEGAL_GROUP_ID,
-            status_validation_id='validated',
-        )
+        legals = choosable_without_warning(
+            EventType.objects.filter(event_group_id=LEGAL_GROUP_ID))
         legal_enum_dict = {et.name: et.name for et in legals}
         LegalEventTypeEnum = enum.Enum("LegalEventTypeEnum", legal_enum_dict)
 
@@ -154,9 +152,8 @@ class ReclassifyLegalManager(BaseCriteriaManager):
             return
 
         legal_types = {
-            et.name: et.id for et in EventType.objects.filter(
-                event_group_id=LEGAL_GROUP_ID,
-                status_validation_id='validated')}
+            et.name: et.id for et in choosable_without_warning(
+                EventType.objects.filter(event_group_id=LEGAL_GROUP_ID))}
 
         for item in criteria.root:
             event = pending.get(item.event_id)

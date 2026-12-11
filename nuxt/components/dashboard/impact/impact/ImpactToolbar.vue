@@ -38,6 +38,7 @@ function validate(){
         label="Se trata de una afectación potencial"
         class="ml-4"
         color="accent"
+        hide-details
         append-icon="tips_and_updates"
       />
       <div class="d-flex align-start">

@@ -1,8 +1,10 @@
 <script setup>
 
 const props = defineProps({
-  is_massive_edit: Boolean,
-  is_edit: Boolean,
+  collection_data: {
+    type: Object,
+    required: true,
+  },
   col_order: {
     type: Number,
     default: 5,
@@ -10,17 +12,23 @@ const props = defineProps({
 })
 const full_main = defineModel({type: Object, required: true})
 
+const fields_without_editor = computed(() =>
+  (props.collection_data.other_fields || [])
+    .map(field => field.name)
+    .join(', '))
+
 </script>
 
 <template>
   <v-col
+    v-if="fields_without_editor"
     cols="12"
     class="d-flex pa-0"
-   :order="col_order"
+    :order="col_order"
   >
-    <span>
-      Acá estarán los campos de edición
-    </span>
+    <v-alert color="warning" variant="tonal" density="compact" >
+      Campos sin editor: {{ fields_without_editor }}
+    </v-alert>
   </v-col>
 </template>
 

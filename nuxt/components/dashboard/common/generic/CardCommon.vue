@@ -103,7 +103,6 @@ function closeSearchDialog(new_item) {
   >
     <slot
       name="card"
-      v-if="full_main"
       :final_collection_data="final_collection_data"
     >
       <CardComponent
@@ -113,9 +112,6 @@ function closeSearchDialog(new_item) {
         :note_id="note_id"
       />
     </slot>
-    <span v-else class="text-title-large mr-2 text-warning">
-      Sin {{title || final_collection_data.name}}
-    </span>
     <v-spacer></v-spacer>
     <div
       class="d-flex align-center ga-1"

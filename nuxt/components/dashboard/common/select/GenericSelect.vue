@@ -4,7 +4,9 @@ import StatusChip from "~/components/dashboard/status/StatusChip.vue";
 import { VSelect, VAutocomplete } from "vuetify/components"
 import {useRules} from "~/composables/useRules.js";
 import {matchesSearch, sortBySearch} from "~/composables/selectSearch.js";
+import {useStatusCatalog} from "~/composables/useStatusGroup.js";
 const { rules } = useRules()
+const { statusOf } = useStatusCatalog()
 
 const props = defineProps({
   level_name: String,
@@ -15,6 +17,8 @@ const props = defineProps({
   filter_multiple: Boolean,
 
   main_width: Number,
+  // Share the row with the sibling selects instead of a fixed width.
+  is_fluid: Boolean,
   item_value: {
     type: String,
     default: 'id',
@@ -83,6 +87,22 @@ const final_rules = computed(() => {
   return calc_rules
 })
 
+const validationOf = (raw) => statusOf('validation', raw.status_validation)
+
+// A filter must still reach the entries that are blocked for capture, so
+// the records that keep them can be found.
+const item_props = (raw) => ({
+  disabled: !props.is_filter && !!validationOf(raw)?.blocks_selection,
+})
+
+// Equal growth from a zero basis splits the row evenly whatever the number
+// of selects. The floor is what makes the selects wrap below the toolbar's
+// full-width chip row: a zero-width item still fits on that line and gets
+// squeezed to nothing.
+const width_style = computed(() => props.is_fluid
+  ? 'flex: 1 1 0; min-width: 240px;'
+  : `max-width: ${props.main_width}px; min-width: ${props.main_width}px;`)
+
 const selectComponent = computed(() => {
   return props.is_autocomplete ? VAutocomplete : VSelect
 })
@@ -117,13 +137,16 @@ function openDialog(is_add=true){
     :clearable="is_filter || forced_clearable"
     :hide-details="is_filter"
     :density="is_filter ? 'compact' : 'default'"
-    :style="`max-width: ${main_width}px; min-width: ${main_width}px;`"
+    :style="width_style"
     :multiple="is_multiple || filter_multiple"
     :rules="final_rules"
+    :item-props="item_props"
     @update:model-value="changeValue"
     @update:search="searchQuery = $event"
   >
-    <template #item="{ internalItem: item, props: {onClick, title, value} }">
+    <template
+      #item="{ internalItem: item, props: {onClick, title, value, disabled} }"
+    >
       <v-list-item
         @click="onClick"
         :title="title"
@@ -131,12 +154,12 @@ function openDialog(is_add=true){
         :lines="false"
         max-width="400"
         min-height="52"
-        :disabled="['expired', 'rejected'].includes(item.raw.status_validation)"
+        :disabled="disabled"
       >
         <template v-slot:prepend v-if="item.raw.icon">
           <v-icon
             :color="item.raw.color || 'grey-darken-3'"
-            :icon="item.raw.icon || 'trip_origin'"
+            :icon="item.raw.icon"
           ></v-icon>
         </template>
         <template
@@ -144,14 +167,15 @@ function openDialog(is_add=true){
           v-if="item.raw.status_validation !== undefined"
         >
           <div class="d-flex align-start">
-            {{ item.title }}
             <StatusChip
+              class="mr-1"
               collection="validation"
               :main="item.raw"
               x_small
               disabled
               hide_details
             />
+            {{ item.title }}
           </div>
         </template>
         <template
@@ -175,6 +199,7 @@ function openDialog(is_add=true){
               location="right"
               :max-width="400"
             >
+              <b>{{title}}</b><br>
               {{ item.raw.description }}
             </v-tooltip>
           </div>
@@ -185,18 +210,19 @@ function openDialog(is_add=true){
       <v-icon
         v-if="item.raw.icon"
         :color="item.raw.color || 'grey-darken-3'"
-        :icon="item.raw.icon || 'trip_origin'"
+        :icon="item.raw.icon"
         class="mr-2"
       ></v-icon>
-      {{ item.title }}
       <StatusChip
-        v-if="item.raw.status_validation !== undefined"
+        v-if="validationOf(item.raw)?.show_warning"
+        class="mr-1"
         collection="validation"
         :main="item.raw"
         x_small
         disabled
         hide_details
       />
+      {{ item.title }}
     </template>
     <template #append-item v-if="filter_null">
       <v-list-item

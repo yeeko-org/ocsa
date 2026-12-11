@@ -3,8 +3,6 @@
 import EventDetails from "~/components/dashboard/event/event/EventDetails.vue";
 import SelectGroup from "~/components/dashboard/common/select/SelectGroup.vue";
 const props = defineProps({
-  is_massive_edit: Boolean,
-  is_edit: Boolean,
   col_order: {
     type: Number,
     default: 5,

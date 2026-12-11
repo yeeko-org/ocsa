@@ -92,7 +92,7 @@ function validate(){
         <v-icon icon="wand_shine" size="small" class="mt-n1"/>
 
         <span>
-          <span class="font-weight-bold">Descripción IA:</span>
+          <span class="font-weight-bold">IA:</span>
           {{ aiText(item) }}
         </span>
       </div>

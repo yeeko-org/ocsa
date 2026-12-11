@@ -1,8 +1,10 @@
 <script setup>
-import {shallowRef} from 'vue'
 import { getElement } from "~/composables/save_elements.js";
 import EditCommon from "~/components/dashboard/common/generic/EditCommon.vue";
 import { patchElement } from "~/composables/save_elements.js";
+import {
+  useDynamicComponent, declaredProps,
+} from "~/composables/useDynamicComponent.js";
 
 const props = defineProps({
   main: Object,
@@ -19,30 +21,12 @@ const props = defineProps({
 
 const full_main = ref(null)
 
-const route_key = computed(() => props.collection_data.app_label)
-const snake_name = computed(() => props.collection_data.snake_name)
-const edit_component = shallowRef('')
-const edit_name = computed(() => `${props.collection_data.model_name}Edit`)
-import(`~/components/dashboard/${route_key.value}/${snake_name.value}/${edit_name.value}.vue`)
-  .then(module => {
-    edit_component.value = module.default
-  })
-  .catch(e => {
-    import(`~/components/dashboard/common/generic/EditGeneric.vue`).then(module => {
-      edit_component.value = module.default
-    })
-  })
+const edit_component = useDynamicComponent(props.collection_data, 'Edit')
+const edit_simple_component = useDynamicComponent(
+  props.collection_data, 'EditSimple')
 
-const edit_simple_component = shallowRef('')
-const edit_simple_name = computed(() => `${props.collection_data.model_name}EditSimple`)
-
-import(`~/components/dashboard/${route_key.value}/${snake_name.value}/${edit_simple_name.value}.vue`)
-  .then(module => {
-    edit_simple_component.value = module.default
-  })
-  .catch(e => {
-    edit_simple_component.value = ''
-  })
+const edit_props = computed(() => declaredProps(
+  edit_component.value, {collection_data: props.collection_data}))
 
 const emits = defineEmits([
     'finish-open', 'item-saved', 'item-deleted', 'select-item'])
@@ -192,7 +176,7 @@ const saveOrder = (val) => {
                 v-if="edit_component"
                 :is="edit_component"
                 v-model="full_main"
-                is_edit
+                v-bind="edit_props"
                 @itemSaved="emits('item-saved', $event)"
               />
             </template>

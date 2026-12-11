@@ -9,6 +9,7 @@ import ActiveStatusChip from "~/components/dashboard/project/active_status/Activ
 const props = defineProps({
   full_main: Object,
   note_id: Number,
+  title: String,
 })
 const emits = defineEmits(['discard-location'])
 
@@ -27,10 +28,13 @@ const parent_project = computed(() => {
 <template>
   <div class="py-2">
     <div
-      v-if="parent_project || full_main.status_validation
-        || full_main.id || full_main.project_type_text"
-      class="text-body-small d-flex ga-4"
+      class="text-body-small d-flex ga-4 align-center"
     >
+      <span v-if="title" class="text-body-medium text-grey-darken-2">
+        {{ title }}
+      </span>
+      <v-divider v-if="title" vertical></v-divider>
+
       <div v-if="parent_project" class="mt-n1">
         <v-icon
           size="small"

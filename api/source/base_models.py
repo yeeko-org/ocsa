@@ -245,7 +245,6 @@ class FinalActorFull(BaseModel, PathMixin):
     sector_text: str = Field(max_length=100)
     belongs: list[int] = []
     path: str | None = None
-    status_validation: str = 'yk_proposed'
     paragraphs: list[int] = []
 
 

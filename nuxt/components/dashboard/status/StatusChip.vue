@@ -58,7 +58,6 @@ const {short_label, display} = useStatusGroup(() => props.collection, {
     <v-icon
       v-if="props.x_small"
       :color="disabled ? `${display.color}-lighten-2` : display.color"
-      class="ml-1"
       x-small
     >{{display.icon}}</v-icon>
     <v-chip
@@ -87,11 +86,9 @@ const {short_label, display} = useStatusGroup(() => props.collection, {
     <v-tooltip
       activator="parent"
       location="end"
+      :color="display.color"
     >
-      <div
-        style="max-width: 300px;"
-        :class="display.back_text"
-      >
+      <div style="max-width: 300px;">
         <b>{{display.public_name}}</b> <br>
         {{display.description || '--'}}
       </div>

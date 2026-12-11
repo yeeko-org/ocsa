@@ -2,7 +2,6 @@
 
 import ExtractivismIcons from "~/components/dashboard/project/ExtractivismIcons.vue";
 import CriteriaChip from "~/components/dashboard/capture/CriteriaChip.vue";
-import ActiveStatusIcon from "~/components/dashboard/project/active_status/ActiveStatusIcon.vue";
 
 const props = defineProps({
   mentions: Array,
@@ -65,11 +64,6 @@ const show_criteria = computed(() => {
       <ExtractivismIcons
         :project="mention.project_full"
         small_icons
-      />
-      <ActiveStatusIcon
-        :project="mention.project_full"
-        size="x-small"
-        class="ml-1"
       />
       <v-card
         class="ml-1"

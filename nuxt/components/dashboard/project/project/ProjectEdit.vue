@@ -13,8 +13,6 @@ const mainStore = useMainStore()
 const { schemas } = storeToRefs(mainStore)
 
 const props = defineProps({
-  is_massive_edit: Boolean,
-  is_edit: Boolean,
   col_order: {
     type: Number,
     default: 5,
@@ -79,7 +77,7 @@ function confirmInherit() {
 
 
 <template>
-  <v-col cols="12" md="6" class="pa-0 d-flex" :order="col_order">
+  <v-col cols="12" md="5" class="pa-0 d-flex" :order="col_order">
     <CardCommon
       :full_main="full_main.conflict && full_main.conflict_full"
       collection_name="conflict"
@@ -111,15 +109,16 @@ function confirmInherit() {
       </template>
     </CardCommon>
   </v-col>
-  <v-col cols="12" md="8" lg="6" class="pa-0 d-flex" :order="col_order">
+  <v-col cols="12" md="7" class="pa-0 d-flex" :order="col_order">
     <SelectGroup
       v-model="full_main"
       filter_group_name="project_types"
       :width="300"
+      is_fluid
       required
     />
   </v-col>
-  <v-col cols="12" md="6" class="pa-0 d-flex align-center" :order="col_order">
+  <v-col cols="12" md="4" class="pa-0 d-flex align-center" :order="col_order">
     <v-card
       variant="outlined"
       class="mr-2 px-2 mb-2"
@@ -134,7 +133,7 @@ function confirmInherit() {
       />
     </v-card>
   </v-col>
-  <v-col cols="12" md="6" class="pa-0 d-flex mb-2" :order="col_order">
+  <v-col cols="12" md="8" class="pa-0 d-flex mb-2" :order="col_order">
     <CardCommon
       :full_main="full_main.parent_project && full_main.parent_project_full"
       collection_name="project"
@@ -146,10 +145,10 @@ function confirmInherit() {
       @delete-item="full_main.parent_project = null"
     />
   </v-col>
-  <v-col cols="12" md="8" lg="6" class="pa-0 d-flex" :order="col_order">
+  <v-col cols="12" md="5" class="pa-0 d-flex" :order="col_order">
     <ProjectActiveStatus v-model="full_main" />
   </v-col>
-  <v-col cols="12" md="6" class="pa-0 d-flex align-center" :order="col_order">
+  <v-col cols="12" md="7" class="pa-0 d-flex align-center" :order="col_order">
     <UserSelect
       :final_filters="full_main"
       field="editors"

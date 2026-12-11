@@ -7,7 +7,7 @@ import GenericSelect from "~/components/dashboard/common/select/GenericSelect.vu
 const mainStore = useMainStore()
 
 const {
-  event_group_violence, event_group_show_purpose, cats
+  event_group_show_victims, event_group_show_purpose, cats
 } = storeToRefs(mainStore)
 
 const props = defineProps({
@@ -48,7 +48,7 @@ const purpose_options = computed(() => {
     style="width: 100%; max-width: 600px;"
   >
   </v-textarea>
-  <template v-if="full_main.event_group === event_group_violence.id">
+  <template v-if="event_group_show_victims.includes(full_main.event_group)">
     <div class="text-title-medium mt-4">Número de víctimas:</div>
     <div class="d-flex mr-8">
       <v-text-field
