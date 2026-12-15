@@ -21,15 +21,13 @@ const related_notes = computed(() => {
   const note_ids = new Set()
   if (!props.full_main?.mentions)
     return notes
-  const is_grouper = props.selectedProject?.project?.is_grouper || false
   const project_id = props.selectedProject?.project?.id
+  // El payload de un agrupador trae también las menciones de sus hijos;
+  // aquí solo cuentan las directas del proyecto que se está viendo.
   props.full_main.mentions.forEach(mention => {
-    if (note_ids.has(mention.note))
+    if (mention.project !== project_id || note_ids.has(mention.note))
       return
     note_ids.add(mention.note)
-    // En grouper solo cuentan las menciones del proyecto seleccionado
-    if (is_grouper && mention.project !== project_id)
-      return
     notes.push(mention.note_full)
   })
   return notes

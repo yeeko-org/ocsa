@@ -69,20 +69,23 @@ class ProjectMapViewSet(GenericViewSet, mixins.ListModelMixin):
             .filter(project=project) \
             .select_related('note')
 
-        if project.is_grouper:
+        # La jerarquía decide, no la marca `is_grouper`: quien cuelga de otro
+        # se comporta como hijo aunque agrupe a su vez (el mapa navega dos
+        # niveles), y agrupa quien tiene hijos y nadie arriba.
+        if project.parent_project_id:
+            parent_mentions = Mention.objects\
+                .filter(project=project.parent_project_id)\
+                .select_related('note')
+            brother_mentions = Mention.objects\
+                .filter(project__parent_project=project.parent_project_id)\
+                .select_related('note')
+            mention_qs = brother_mentions | parent_mentions
+
+        elif project.children_projects.all():
             children_mentions = Mention.objects\
                 .filter(project__parent_project=project)\
                 .select_related('note')
             mention_qs = direct_mentions | children_mentions
-
-        elif project.parent_project:
-            parent_mentions = Mention.objects\
-                .filter(project=project.parent_project)\
-                .select_related('note')
-            brother_mentions = Mention.objects\
-                .filter(project__parent_project=project.parent_project)\
-                .select_related('note')
-            mention_qs = brother_mentions | parent_mentions
 
         else:
             mention_qs = direct_mentions

@@ -24,5 +24,5 @@ Full-screen public map of extractive projects: Mapbox rendering, a discoverable 
 
 ## Gotchas
 
-- 🚫 Never render `paragraphs` / article body anywhere in `components/map/` or in any other public-facing view — the source text is copyrighted. Metadata only (title, date, source).
+- 🚫 Never render `paragraphs` / article body anywhere in `components/map/` or in any other public-facing view — the source text is copyrighted. Metadata only (title, date, source). This file is the rule's one home, public views outside this folder included: do not move or copy it to `nuxt/CLAUDE.md`.
 - Large geojson feature collections must be a `shallowRef`, not a deep `ref` (a deep ref froze the main thread ~2 min).

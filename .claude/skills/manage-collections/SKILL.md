@@ -105,7 +105,10 @@ Permission has no rule of its own: `can_merge` plus the destroy permission of th
 ## ComponentFilter — available components
 
 ```python
-ComponentFilter(title="Fechas", component="RangeDates", field="date")
+# A component that writes query params other than `field` lists them in
+# `params`: the front clears every one of them when the filter is removed.
+ComponentFilter(title="Fechas", component="RangeDates", field="date",
+                params=["date__gte", "date__lte"])
 ComponentFilter(title="Editor", field="editor", component="UserSelect", hidden=True)
 ComponentFilter(title="Con archivos", field="has_files",
                 component="TripleBooleanFilter", hidden=True)

@@ -15,6 +15,11 @@ const props = defineProps({
   },
 })
 
+// En el mapa quien cuelga de otro proyecto es hijo aunque esté marcado como
+// agrupador, así que el ícono de hijo gana sobre la marca.
+const shows_grouper = computed(() =>
+  !props.full_main.parent_project && props.full_main.is_grouper)
+
 </script>
 
 <template>
@@ -25,19 +30,19 @@ const props = defineProps({
   >
     <div v-if="!from_parent_project">
       <v-icon
-        v-if="full_main.is_grouper"
-        class="mr-2"
-        v-tooltip="'Es un agrupador de proyectos.'"
-      >
-        hub
-      </v-icon>
-      <v-icon
-        v-else-if="full_main.parent_project"
+        v-if="full_main.parent_project"
         class="mr-2"
         v-tooltip="'Pertenece a un agrupador de proyectos.'"
         color="light-blue"
       >
         graph_4
+      </v-icon>
+      <v-icon
+        v-else-if="shows_grouper"
+        class="mr-2"
+        v-tooltip="'Es un agrupador de proyectos.'"
+      >
+        hub
       </v-icon>
     </div>
     <div>
@@ -73,7 +78,7 @@ const props = defineProps({
         <TitleCommon
           v-if="fixed_height"
           :title_text="full_main.name"
-          :title_width="full_main.is_grouper ? 340 : 360"
+          :title_width="shows_grouper ? 340 : 360"
           variant="tonal"
           :color="full_main.color"
           :card_class="from_parent_project

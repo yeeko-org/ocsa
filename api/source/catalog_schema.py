@@ -57,7 +57,9 @@ class NoteSchema(CollectionSchema):
     color = "deep-purple"
     all_filters = [
         FilterRef("source_types"),
-        ComponentFilter(title="Fechas", component="RangeDates", field="date"),
+        ComponentFilter(
+            title="Fechas", component="RangeDates", field="date",
+            params=["date__gte", "date__lte"]),
         ComponentFilter(
             title="Editor", field="editor",
             component="UserSelect", hidden=True),
@@ -98,7 +100,8 @@ class ArticleSchema(CollectionSchema):
         FilterRef("source_types"),
         FilterRef("discarded_reasons", hidden=True),
         ComponentFilter(
-            title="Fechas", component="RangeDates", field="published_date"),
+            title="Fechas", component="RangeDates", field="published_date",
+            params=["published_date__gte", "published_date__lte"]),
         ComponentFilter(
             title="Status", field="status",
             component="OnlyByFilter",

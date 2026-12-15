@@ -65,7 +65,7 @@ class ProjectSchema(CollectionSchema):
     can_massive_edit = True
     xls_export_class = ProjectExport
     extra_massive_edit_fields = ["conflict"]
-    # status_location se deriva del mínimo de sus ubicaciones (adr-0027);
+    # status_location se deriva del mínimo de sus ubicaciones;
     # la fecha y el registro del estatus los pone el servidor
     read_only_fields = [
         "status_location", "status_updated_at", "status_log"]
@@ -151,7 +151,8 @@ class ProjectSchema(CollectionSchema):
             ]),
         ComponentFilter(
             title="Conflictos", field="has_conflict",
-            component="ConflictFilter", hidden=True),
+            component="ConflictFilter", hidden=True,
+            params=["has_conflict", "conflict_criteria"]),
     ]
 
 

@@ -166,13 +166,16 @@ export function calculate_status(status_control) {
 
 // The query params a filter of `collection_filters` writes, read from its
 // declaration: a filter group writes one param per catalog level, which is
-// why `{state: 3}` belongs to the `states` group.
+// why `{state: 3}` belongs to the `states` group, and a component filter
+// that writes more than its `field` lists them in `params`.
 export function filterParams(filter) {
   if (filter.is_status)
     return [filter.field_name]
   if (filter.key_name)
     return ['category_group', 'category_type', 'category_subtype']
       .map(level => filter[level]).filter(Boolean)
+  if (filter.params)
+    return filter.params
   return filter.field ? [filter.field] : []
 }
 

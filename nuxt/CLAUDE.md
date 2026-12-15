@@ -7,7 +7,7 @@ Nuxt 3 + Vuetify 4, Pinia for state, consuming the Django API in `api/`. Domain,
 Package manager is pnpm (`packageManager` in `package.json`; the lockfile is gitignored) — never `npm i`.
 
 - `pnpm test` — Vitest, pinned to 3.x on purpose: vite 5 rejects vitest 4.
-- `pnpm build` — the only static check there is; no lint script. Never run it while a `pnpm dev` is up on this checkout: it regenerates the shared `.nuxt/` and leaves that server answering 503 until restarted. Ricardo keeps one running, so a delegate skips the build and says so.
+- `pnpm build` — the only static check there is; no lint script. Run it whenever a check is needed, even with a `pnpm dev` up on this checkout: it regenerates the shared `.nuxt/` and leaves that server answering 503 until restarted, which Ricardo accepts — say in the report that his dev server needs a restart.
 - `pnpm dev` serves **https**://localhost:3000 (mkcert certificates, see `nuxt.config.ts`); plain http does not answer. In a browser check, wait for hydration before typing or clicking: earlier input is silently lost.
 
 ## Architecture

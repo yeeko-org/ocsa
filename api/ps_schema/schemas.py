@@ -75,6 +75,9 @@ class ComponentFilter:
     description: str | None = None
     options: list | None = None        # para OnlyByFilter
     custom_options: list | None = None
+    # Los query params que escribe el componente, cuando no es solo `field`:
+    # el front los limpia todos al quitar el filtro.
+    params: list[str] | None = None
 
 def filter_to_dict(f: FilterRef | ComponentFilter) -> dict:
     """Serialize a filter dataclass to a plain dict, omitting None values."""
