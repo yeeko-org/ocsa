@@ -10,6 +10,9 @@ import LocationsChip from "~/components/dashboard/project/LocationsChip.vue";
 import TitleCommon from "~/components/dashboard/common/utils/TitleCommon.vue";
 import EventGroupsChip from "~/components/dashboard/event/EventGroupsChip.vue";
 import ActiveStatusIcon from "~/components/dashboard/project/active_status/ActiveStatusIcon.vue";
+import {
+  groupsUnmarkedText, hasUnmarkedParent, PARENT_UNMARKED_TEXT,
+} from "~/composables/project_grouper.js";
 
 const props = defineProps({
   main: Object,
@@ -73,6 +76,13 @@ const mention_counts = computed(() => {
           <span class="text-blue-darken-1 ml-1">
             {{main.parent_project_full.name}}
           </span>
+          <v-icon
+            v-if="hasUnmarkedParent(main)"
+            size="small"
+            color="warning"
+            class="ml-1"
+            v-tooltip="PARENT_UNMARKED_TEXT"
+          >warning_amber</v-icon>
         </div>
         <div v-else-if="main.is_grouper" class="ml-2 text-body-small">
           <v-icon
@@ -96,12 +106,16 @@ const mention_counts = computed(() => {
 
     <template #details>
       <HeaderChip
-        v-if="main.is_grouper && main.children_projects"
+        v-if="main.children_projects
+          && (main.is_grouper || main.children_projects.length)"
         :count="main.children_projects.length"
         icon="hub"
         label="proyecto hijo"
         label_plural="proyectos hijos"
         collection_name="actor"
+        :is_warning="!main.is_grouper"
+        :tooltip_complement="main.is_grouper
+          ? null : groupsUnmarkedText(main.children_projects.length)"
       />
       <HeaderChip
         :count="mention_counts"

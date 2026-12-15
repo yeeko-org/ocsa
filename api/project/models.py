@@ -7,6 +7,7 @@ from core.storages import select_docs_storage
 from work_flux.models import StatusControl, CommentsMixin
 from profile_auth.models import User
 from utils.mix_models import CatalogGroup, CatalogType
+from utils.parent_chain import ancestor_ids
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -57,6 +58,7 @@ class Conflict(models.Model):
 IS_ACTIVE_LOCKED_MSG = (
     'El estatus del proyecto ya está definido: puede cambiar entre activo '
     'e inactivo, pero no volver a quedar sin estatus.')
+PARENT_SELF_MSG = 'Un proyecto no puede agruparse en sí mismo.'
 
 
 class Project(CommentsMixin):
@@ -125,10 +127,30 @@ class Project(CommentsMixin):
         UI no lo permite y el servidor lo rechaza por cualquier camino."""
         return value is None and self.loaded_is_active() is not None
 
+    def parent_cycle_error(self, parent_id: int | None) -> str | None:
+        """Mensaje para el editor si agrupar este proyecto en `parent_id`
+        cerraría un ciclo; agrupar en varios niveles sí se permite."""
+        if self.pk is None or parent_id is None:
+            return None
+        if parent_id == self.pk:
+            return PARENT_SELF_MSG
+        chain = ancestor_ids(Project, parent_id, 'parent_project')
+        if self.pk not in chain:
+            return None
+        names = Project.objects.in_bulk(chain)
+        parent, *via = [names[pk] for pk in chain[:chain.index(self.pk)]]
+        msg = (f'«{self}» no puede agruparse en «{parent}», porque '
+               f'«{parent}» ya está agrupado dentro de «{self}»')
+        if via:
+            msg += ' a través de ' + ', '.join(f'«{p}»' for p in via)
+        return msg + '.'
+
     def clean(self):
         super().clean()
         if self.clears_is_active(self.is_active):
             raise ValidationError({'is_active': IS_ACTIVE_LOCKED_MSG})
+        if error := self.parent_cycle_error(self.parent_project_id):
+            raise ValidationError({'parent_project': error})
 
     def touch_status_date(self, update_fields=None):
         """La fecha del estatus la pone el servidor cuando cambia
@@ -163,6 +185,11 @@ class Project(CommentsMixin):
     class Meta:
         verbose_name = 'Proyecto'
         verbose_name_plural = 'Proyectos'
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(parent_project=models.F('id')),
+                name='project_not_own_parent'),
+        ]
 
 
 def upload_to_project_file(instance, filename):

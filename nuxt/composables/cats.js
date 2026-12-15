@@ -163,3 +163,20 @@ export function calculate_status(status_control) {
     return obj
   }, {})
 }
+
+// The query params a filter of `collection_filters` writes, read from its
+// declaration: a filter group writes one param per catalog level, which is
+// why `{state: 3}` belongs to the `states` group.
+export function filterParams(filter) {
+  if (filter.is_status)
+    return [filter.field_name]
+  if (filter.key_name)
+    return ['category_group', 'category_type', 'category_subtype']
+      .map(level => filter[level]).filter(Boolean)
+  return filter.field ? [filter.field] : []
+}
+
+// Component filters carry `field` and no `key_name`.
+export function filterId(filter) {
+  return filter.key_name || filter.field
+}

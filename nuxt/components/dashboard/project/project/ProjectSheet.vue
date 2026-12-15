@@ -210,8 +210,8 @@ const event_init_filters = computed(() => {
       main_collection_name="project"
     />
   </v-card>
-  <v-card class="mb-4" v-if="full_main.is_grouper">
-    <v-card-text v-if="children_projects && children_projects.length">
+  <v-card class="mb-4" v-if="children_projects.length">
+    <v-card-text>
       <PanelsResult
         :results="children_projects"
         :collection_data="schemas.collections_dict['project']"

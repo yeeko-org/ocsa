@@ -19,6 +19,9 @@ const props = defineProps({
   height: [Number, String],
   inside_group: Boolean,
   is_purpose: Boolean,
+  // Flags a count that is there but inconsistent; the reason goes in
+  // `tooltip_complement`.
+  is_warning: Boolean,
 })
 
 const collection_data = computed(() => {
@@ -92,6 +95,9 @@ const final_height = computed(() => {
           <span v-if="is_simple">
             /&nbsp;∞
           </span>
+          <v-icon v-if="is_warning" size="16" color="warning">
+            warning_amber
+          </v-icon>
         </div>
       </div>
       <v-icon

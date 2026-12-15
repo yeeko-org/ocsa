@@ -55,6 +55,23 @@ class MergeTests(TestCase):
         self.assertFalse(actor_main.countries.exists())
         self.assertFalse(actor_main.belongs.exists())
 
+    def test_la_que_sobrevive_no_queda_agrupada_en_si_misma(self):
+        top = Project.objects.create(name="Corredor")
+        absorbed = Project.objects.create(name="Tren", parent_project=top)
+        main = Project.objects.create(
+            name="Tren Maya", parent_project=absorbed)
+        sibling = Project.objects.create(
+            name="Tramo 5", parent_project=absorbed)
+
+        merger = RecordMerger("project.Project")
+        merger.merge_registers(main.id, absorbed.id)
+
+        self.assertEqual(merger.errors, [])
+        main.refresh_from_db()
+        sibling.refresh_from_db()
+        self.assertEqual(main.parent_project_id, top.id)
+        self.assertEqual(sibling.parent_project_id, main.id)
+
     def test_fusionar_paises_mueve_sus_actores_sin_duplicar(self):
         main = Country.objects.create(name="México")
         absorbed = Country.objects.create(name="Mexico")

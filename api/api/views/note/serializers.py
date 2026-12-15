@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from api.views.common_serializers import (
-    ConditionalFieldsMixin, MunicipalitySimpleSerializer,
+    ConditionalFieldsMixin, ParentProjectMixin, MunicipalitySimpleSerializer,
     LocalitySimpleSerializer, ParticipantSerializer,
     ParticipantFullSerializer, ConflictSerializer)
 
@@ -80,7 +80,7 @@ class ProjectFileSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'uploaded_at', 'name', 'url']
 
 
-class ProjectSemiFullSerializer(ConditionalFieldsMixin):
+class ProjectSemiFullSerializer(ParentProjectMixin, ConditionalFieldsMixin):
     files = ProjectFileSerializer(many=True, read_only=True)
     parent_project_full = ProjectSerializer(
         read_only=True, source='parent_project')

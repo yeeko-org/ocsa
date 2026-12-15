@@ -1,9 +1,11 @@
+from django.db.models import Exists, OuterRef, Q
 from django_filters import FilterSet, NumberFilter, BooleanFilter, CharFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from api.views.confirm_delete import CustomDeleteMixin
 
 from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
@@ -26,6 +28,9 @@ from .list_serializers import (
     ProjectMiniBasicSerializer, LocationVizSerializer)
 from .retrieve_serializers import ProjectFileSerializer, ProjectFullSerializer
 
+PARENT_MASSIVE_MSG = (
+    'El proyecto en el que se agrupa no se cambia en la edición masiva: '
+    'hay que cambiarlo en cada proyecto.')
 
 class ProjectFilter(FilterSet):
     state = NumberFilter(
@@ -53,6 +58,19 @@ class ProjectFilter(FilterSet):
     geom_status = CharFilter(method='filter_geom_status')
     locations_pending = CharFilter(method='filter_locations_pending')
     active_state = CharFilter(method='filter_active_state')
+    issue = CharFilter(method='filter_issue')
+
+    def filter_issue(self, queryset, name, value):
+        has_children = Exists(
+            Project.objects.filter(parent_project=OuterRef('pk')))
+        conditions = {
+            'grouper_without_children': Q(is_grouper=True) & ~has_children,
+            'children_not_grouper': Q(is_grouper=False) & has_children,
+            'children_and_parent':
+                Q(parent_project__isnull=False) & has_children,
+        }
+        condition = conditions.get(value)
+        return queryset.filter(condition) if condition else queryset
 
     def filter_active_state(self, queryset, name, value):
         conditions = {
@@ -184,6 +202,13 @@ class ProjectViewSet(
         if self.action == 'retrieve':
             queryset = queryset.prefetch_related("others_parents")
         return queryset
+
+    def apply_massive(self, request):
+        # El lote escribe con `.update()` y su serializador no tiene
+        # instancia: ningún proyecto del lote se validaría contra ciclos.
+        if 'parent_project' in request.data:
+            raise ValidationError({'parent_project': [PARENT_MASSIVE_MSG]})
+        return super().apply_massive(request)
 
     def create(self, request, *args, **kwargs):
         data = request.data

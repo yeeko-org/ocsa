@@ -8,6 +8,7 @@ import UserSelect from "~/components/dashboard/custom_filters/UserSelect.vue";
 import OnlyByFilter from "~/components/dashboard/custom_filters/OnlyByFilter.vue";
 import LocationType from "~/components/dashboard/custom_filters/LocationType.vue";
 import ConflictFilter from "~/components/dashboard/custom_filters/ConflictFilter.vue";
+import { filterId } from "~/composables/cats.js";
 
 const props = defineProps({
   // final_filters: Object,
@@ -33,7 +34,7 @@ const applyFilters = () => {
 <!--  >-->
   <template
     v-for="filter_box in visible_filters"
-    :key="filter_box.name"
+    :key="filter_box.name || filterId(filter_box)"
   >
     <StatusDetail
       v-if="filter_box.is_status"

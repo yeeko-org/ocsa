@@ -6,6 +6,17 @@ from project.models import Conflict
 from space_time.models import Location, State, Municipality, Locality
 
 
+class ParentProjectMixin:
+    """Rechaza el agrupador que cerraría un ciclo de proyectos."""
+
+    def validate_parent_project(self, value):
+        parent_id = value.pk if value else None
+        if self.instance and (
+                error := self.instance.parent_cycle_error(parent_id)):
+            raise serializers.ValidationError(error)
+        return value
+
+
 class CommonCount(serializers.ModelSerializer):
     count = serializers.ReadOnlyField()
 

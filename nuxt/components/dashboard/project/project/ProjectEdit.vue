@@ -8,6 +8,10 @@ import UserSelect from "~/components/dashboard/custom_filters/UserSelect.vue";
 import ProjectActiveStatus from "~/components/dashboard/project/active_status/ProjectActiveStatus.vue";
 import { useMainStore } from "~/store/index.js";
 import { storeToRefs } from "pinia";
+import {
+  GROUPER_EMPTY_SHORT_TEXT, GROUPER_EMPTY_TEXT, groupsShortText,
+  groupsUnmarkedText,
+} from "~/composables/project_grouper.js";
 
 const mainStore = useMainStore()
 const { schemas } = storeToRefs(mainStore)
@@ -26,6 +30,20 @@ const changeParentProject = (parent_project) => {
   full_main.value.parent_project = parent_project.id
   full_main.value.parent_project_full = parent_project
 }
+
+const grouper_warning = computed(() => {
+  const children = full_main.value.children_projects
+  if (!full_main.value.id || !children)
+    return null
+  if (full_main.value.is_grouper && !children.length)
+    return {short: GROUPER_EMPTY_SHORT_TEXT, full: GROUPER_EMPTY_TEXT}
+  if (!full_main.value.is_grouper && children.length)
+    return {
+      short: groupsShortText(children.length),
+      full: groupsUnmarkedText(children.length),
+    }
+  return null
+})
 
 function changeConflict(conflict) {
   full_main.value.conflict = conflict.id
@@ -118,6 +136,9 @@ function confirmInherit() {
       required
     />
   </v-col>
+  <v-col cols="12" md="5" class="pa-0 d-flex" :order="col_order">
+    <ProjectActiveStatus v-model="full_main" />
+  </v-col>
   <v-col cols="12" md="4" class="pa-0 d-flex align-center" :order="col_order">
     <v-card
       variant="outlined"
@@ -131,6 +152,14 @@ function confirmInherit() {
         hide-details
         color="primary"
       />
+      <div
+        v-if="grouper_warning"
+        class="text-body-small text-warning d-flex align-center mb-2"
+        v-tooltip="grouper_warning.full"
+      >
+        <v-icon size="small" class="mr-1">warning_amber</v-icon>
+        {{ grouper_warning.short }}
+      </div>
     </v-card>
   </v-col>
   <v-col cols="12" md="8" class="pa-0 d-flex mb-2" :order="col_order">
@@ -139,14 +168,12 @@ function confirmInherit() {
       collection_name="project"
       is_simple
       title="Proyecto agrupador"
+      :init_filters="{is_grouper: true}"
       indirect_get
       null_available
       @selected-item="changeParentProject"
       @delete-item="full_main.parent_project = null"
     />
-  </v-col>
-  <v-col cols="12" md="5" class="pa-0 d-flex" :order="col_order">
-    <ProjectActiveStatus v-model="full_main" />
   </v-col>
   <v-col cols="12" md="7" class="pa-0 d-flex align-center" :order="col_order">
     <UserSelect

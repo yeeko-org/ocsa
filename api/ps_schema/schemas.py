@@ -105,6 +105,10 @@ class BaseSchema:
     # borrarla, por decisión de Ricardo; solo se repuntan sus relaciones
     # inversas.
     merge_carries: list = []
+    # FK a sí mismo que arma una jerarquía. Si la que sobrevive cuelga de
+    # la absorbida, toma el padre de esta antes de heredar sus hijos: si
+    # no, quedaría agrupada en sí misma o en un ciclo.
+    merge_parent_field: str | None = None
     can_massive_edit: bool = False
     # Campos NO-filtro a habilitar en edición masiva (los filtros usan
     # FilterRef.can_massive_edit). Solo aplica si can_massive_edit=True.

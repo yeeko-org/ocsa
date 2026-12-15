@@ -19,20 +19,12 @@ class  ProjectMiniMapSerializer(serializers.ModelSerializer):
         ]
 
 
-class ProjectMapSerializer(serializers.ModelSerializer):
+class ProjectMapBaseSerializer(serializers.ModelSerializer):
     conflict_name = serializers.ReadOnlyField(source='conflict.name')
     children_projects_full = ProjectMiniMapSerializer(
         many=True, read_only=True, source='children_projects')
     children_projects = serializers.PrimaryKeyRelatedField(
         many=True, read_only=True)
-    # parent_project_full = ProjectMapSerializer(
-    #     read_only=True, source='parent_project')
-    parent_project_full = serializers.SerializerMethodField()
-
-    def get_parent_project_full(self, obj):
-        if obj.parent_project:
-            return ProjectMapSerializer(obj.parent_project).data
-        return None
 
     class Meta:
         model = Project
@@ -47,8 +39,18 @@ class ProjectMapSerializer(serializers.ModelSerializer):
             'children_projects',
             'children_projects_full',
             "parent_project",
-            'parent_project_full',
         ]
+
+
+class ProjectMapSerializer(ProjectMapBaseSerializer):
+    # Solo el padre directo: subir por toda la cadena haría infinita la
+    # recursión ante una fila con ciclo, y el mapa respondería 500.
+    parent_project_full = ProjectMapBaseSerializer(
+        read_only=True, source='parent_project')
+
+    class Meta(ProjectMapBaseSerializer.Meta):
+        fields = ProjectMapBaseSerializer.Meta.fields + [
+            'parent_project_full']
 
 
 class NoteMapSerializer(serializers.ModelSerializer):

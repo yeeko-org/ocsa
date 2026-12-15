@@ -61,6 +61,7 @@ class ProjectSchema(CollectionSchema):
         'id', 'status_validation__order', 'name', 'status_location__order']
     can_merge = True
     merge_carries = ["editors"]
+    merge_parent_field = "parent_project"
     can_massive_edit = True
     xls_export_class = ProjectExport
     extra_massive_edit_fields = ["conflict"]
@@ -86,6 +87,25 @@ class ProjectSchema(CollectionSchema):
         ComponentFilter(
             title="Es agrupador", field="is_grouper",
             component="TripleBooleanFilter", hidden=True),
+        ComponentFilter(
+            title="Con problemas", field="issue",
+            component="OnlyByFilter", hidden=True,
+            description="Te muestra los proyectos con algún dato que no "
+                        "cuadra y conviene revisar.",
+            custom_options=[
+                {"plural_name": "Agrupador sin hijos",
+                 "value": "grouper_without_children",
+                 "description": "Están marcados como agrupadores, pero "
+                                "ningún proyecto está agrupado en ellos."},
+                {"plural_name": "Con hijos sin ser agrupador",
+                 "value": "children_not_grouper",
+                 "description": "Hay proyectos agrupados en ellos, pero "
+                                "no están marcados como agrupadores."},
+                {"plural_name": "Agrupa y tiene agrupador",
+                 "value": "children_and_parent",
+                 "description": "Hay proyectos agrupados en ellos y, a la "
+                                "vez, están agrupados en otro proyecto."},
+            ]),
         ComponentFilter(
             title="Editor", field="editor",
             component="UserSelect", hidden=True),
@@ -130,7 +150,7 @@ class ProjectSchema(CollectionSchema):
                                 "cualquiera de los pendientes de arriba."},
             ]),
         ComponentFilter(
-            title="Conflictos", field="is_grouper",
+            title="Conflictos", field="has_conflict",
             component="ConflictFilter", hidden=True),
     ]
 

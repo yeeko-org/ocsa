@@ -8,6 +8,7 @@ import {storeToRefs} from "pinia";
 import ExportButton from "~/components/dashboard/common/utils/ExportButton.vue";
 import _debounce from "lodash/debounce.js";
 import QuestionMark from "~/components/dashboard/common/utils/QuestionMark.vue";
+import { filterParams, filterId } from "~/composables/cats.js";
 
 
 const { current_collection_data } = storeToRefs(mainStore)
@@ -191,19 +192,12 @@ function initFilters() {
   current_filters.value = collection_filters
 
   if (props.is_mini) {
-    if (props.init_filters?.q) {
-      // console.log("current_filters", current_filters.value)
-      visible_filters.value = current_filters.value.filter(
-        f => f.key_name === 'states' || f.key_name === 'participant_types'
-      )
-      final_filters.value = {
-        ...final_filters.value,
-        ...props.init_filters,
-      }
-    }
-    else {
-      visible_filters.value = []
-    }
+    const { q, ...preset } = props.init_filters || {}
+    visible_filters.value = current_filters.value.filter(
+      f => filterParams(f).some(param => param in preset))
+    // Writing final_filters fetches, and an empty dialog waits for a search.
+    if (Object.keys(preset).length)
+      final_filters.value = {...final_filters.value, ...preset}
   }
   else if (collection_filters.length <= 3)
     visible_filters.value = current_filters.value
@@ -214,6 +208,19 @@ function initFilters() {
     q_value.value = props.init_filters.q
 
 }
+
+// In the search dialog a filter arrives pre-set and visible; hiding its chip
+// must drop its value too, or it would keep filtering out of sight.
+watch(visible_filters, (now, before) => {
+  if (!props.is_mini || !before)
+    return
+  before.filter(f => !now.includes(f)).forEach(f => {
+    filterParams(f).forEach(param => {
+      if (final_filters.value[param] != null)
+        final_filters.value[param] = null
+    })
+  })
+})
 
 function setInitResults(init_results){
   results.value = init_results
@@ -301,7 +308,7 @@ function selectItem(item) {
         >
           <v-chip
             v-for="filter in current_filters"
-            :key="filter.key_name"
+            :key="filterId(filter)"
             :label="!filter.is_status"
             :value="filter"
             :disabled="filter.disabled"

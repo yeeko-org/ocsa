@@ -5,6 +5,7 @@ from django.db import router
 from django.db.models import TextField, CharField
 
 from utils.alternative_names import add_alternative_names, split_names
+from utils.parent_chain import ancestor_ids
 
 
 def related_objects_report(
@@ -130,6 +131,7 @@ class RecordMerger:
         if just_report:
             return
 
+        self._detach_survivor()
         for related in related_objects:
             try:
                 if related.field.many_to_one or related.field.one_to_one:
@@ -167,6 +169,17 @@ class RecordMerger:
     def _schema(self):
         from ps_schema.registry import schema_for_model
         return schema_for_model(self.model_class)
+
+    def _detach_survivor(self):
+        field_name = getattr(self._schema(), "merge_parent_field", None)
+        if not field_name:
+            return
+        main, merged = self.main_instance, self.merge_instance
+        ancestors = ancestor_ids(self.model_class, main.pk, field_name)[1:]
+        if merged.pk not in ancestors:
+            return
+        setattr(main, field_name, getattr(merged, field_name))
+        main.save(update_fields=[field_name])
 
     def _carry_many_to_many(self):
         schema = self._schema()

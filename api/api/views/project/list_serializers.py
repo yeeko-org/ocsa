@@ -6,7 +6,8 @@ from project.models import (
 from space_time.models import Location
 from source.models import Mention
 from api.views.common_serializers import ParticipantSerializer, EventSerializer
-from api.views.common_serializers import ConditionalFieldsMixin
+from api.views.common_serializers import (
+    ConditionalFieldsMixin, ParentProjectMixin)
 
 
 class ImpactSimpleSerializer(serializers.ModelSerializer):
@@ -55,7 +56,7 @@ class ConflictSimpleSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
-class ProjectBasicSerializer(serializers.ModelSerializer):
+class ProjectBasicSerializer(ParentProjectMixin, serializers.ModelSerializer):
     mentions = MentionSerializer(many=True, read_only=True)
     locations = LocationBasicSerializer(many=True, read_only=True)
     conflict_full = ConflictSimpleSerializer(read_only=True, source='conflict')

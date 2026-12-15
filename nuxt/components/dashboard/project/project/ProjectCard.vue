@@ -5,6 +5,9 @@ import ExtractivismIcons from "~/components/dashboard/project/ExtractivismIcons.
 import FullLocationsChip from "~/components/dashboard/project/FullLocationsChip.vue";
 import PreLocationsChip from "~/components/dashboard/project/PreLocationsChip.vue";
 import ActiveStatusChip from "~/components/dashboard/project/active_status/ActiveStatusChip.vue";
+import {
+  hasUnmarkedParent, PARENT_UNMARKED_TEXT,
+} from "~/composables/project_grouper.js";
 
 const props = defineProps({
   full_main: Object,
@@ -46,6 +49,13 @@ const parent_project = computed(() => {
         <span class="text-blue-darken-1 ml-1">
           {{parent_project}}
         </span>
+        <v-icon
+          v-if="hasUnmarkedParent(full_main)"
+          size="small"
+          color="warning"
+          class="ml-1"
+          v-tooltip="PARENT_UNMARKED_TEXT"
+        >warning_amber</v-icon>
       </div>
       <v-divider
         v-if="parent_project"
