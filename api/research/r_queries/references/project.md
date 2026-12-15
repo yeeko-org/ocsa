@@ -107,7 +107,7 @@ Un proyecto puede tener varias ubicaciones registradas en `space_time_location` 
 
 ## Trampas frecuentes
 
-- Un proyecto puede ser **agrupador** (`is_grouper = TRUE`) y no corresponder a una obra concreta, sino a un paraguas. Filtrarlos o considerarlos según el análisis.
+- Un proyecto puede ser **agrupador** (`is_grouper = TRUE`) y no corresponder a una obra concreta, sino a un paraguas. Filtrarlos o considerarlos según el análisis. La marca se pone a mano y puede contradecir la jerarquía real, que es `parent_project_id` (varios niveles, sin ciclos): hay proyectos con hijos sin marca y marcados sin hijos.
 - `is_active` es `NULL` en los proyectos que nadie ha revisado: «no activo» no es lo mismo que «sin estatus». Para inactivos, filtrar `is_active = FALSE`, no `IS NOT TRUE`.
 - `conflict_id` puede ser `NULL`. No todos los proyectos están incluidos en un conflicto temático.
 - El campo `status_validation` del proyecto se aplica para filtrar "proyectos validados/públicos". Ver `esquema_bd.md` §"Filtro solo validados/públicos".

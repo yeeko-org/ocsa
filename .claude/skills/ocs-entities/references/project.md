@@ -1,6 +1,6 @@
 # Entidad: Megaproyecto y Estatus
 
-Obra física de gran escala que ocupa o transforma un territorio para extracción o explotación de recursos (presa, mina, gasoducto, parque eólico, desarrollo inmobiliario, etc.). Puede ser componente de un proyecto padre (`parent_project`). Los proyectos con `is_grouper=True` son nodos de agrupación, no proyectos concretos.
+Obra física de gran escala que ocupa o transforma un territorio para extracción o explotación de recursos (presa, mina, gasoducto, parque eólico, desarrollo inmobiliario, etc.). Puede ser componente de un proyecto padre (`parent_project`). La jerarquía es `parent_project`: admite varios niveles y nunca un ciclo. `is_grouper` es una marca que se pone a mano y puede contradecirla (marcado sin hijos, o con hijos sin marca), así que para saber qué agrupa a qué se consulta `parent_project`, no la marca.
 
 ## Modelos principales
 

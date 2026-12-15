@@ -31,7 +31,7 @@ Each data domain is a "collection" (e.g. `actores`, `proyectos`, `eventos`). Cat
 - All the detail (suffixes, resolvers, fallbacks, props, emits, filters, massive edit, CRUD contract) lives in the `dashboard-collections` skill.
 - CRUD is entirely dialog-driven: `DialogEdit`, `DialogDelete`, `DialogSearch`. The generic `EditCommon` shows a save response's `message` as the snackbar (replacing the default text) and renders a 400 carrying `detail`/`reason` as plain text.
 - The generic frame (`common/generic/EditCommonFields.vue`) already renders a catalog entry's parent picker, and its `order` / `col_order` scale is deliberate: skill `dashboard-collections`, §2.
-- What a select does with an entry by its status, and the default status of a record created from a list, come from `StatusControl` flags, not from a status name written in the component: skill `dashboard-collections`, §4.
+- What a select does with an entry by its status, and the default status of a record created from a list, come from `StatusControl` flags, not from a status name written in the component: skill `dashboard-collections`, §3 (the default status on create) and §4 (the select).
 
 ### Maps
 Mapbox GL (`mapbox-gl` + `@mapbox/mapbox-gl-draw`) used in `pages/mapa.vue` and `components/map/`.

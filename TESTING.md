@@ -17,6 +17,6 @@ Del lado del front hay un diagnóstico re-ejecutable en `.claude/diagnostics/ren
 
 Revisión manual obligatoria al subir `reka-ui` o `vaul-vue`: el bottom-sheet del mapa público sobrevive porque `ProjectsPanel.vue` veta el evento `focus-outside` del `DrawerContent`; si la librería deja de emitirlo o de respetar `preventDefault`, el sheet vuelve a desaparecer al tocar cualquier botón del mapa sin que nada falle en consola. Cómo comprobarlo: abrir `/mapa` a 390×844, tocar un botón del rail y verificar que `.panel-drawer` sigue en el DOM (task-31).
 
-Para verificar a mano el dashboard en el navegador hacen falta credenciales locales: están en `docs/keys/local-dashboard-credentials.md` (submódulo privado), nunca en este repo. El servidor de desarrollo y las trampas del navegador (el build contra el `pnpm dev`, la hidratación): [nuxt/CLAUDE.md](nuxt/CLAUDE.md), sección Commands.
+Para verificar a mano el dashboard en el navegador hacen falta credenciales locales: están en `docs/keys/local-dashboard-credentials.md` (submódulo privado), nunca en este repo. Una copia de producción a local reemplaza la tabla de usuarios, y con ella esa contraseña local: hay que volver a ponerla después de cada copia (`docs/reference/2026-08-26-copia-de-produccion-a-local.md`). El servidor de desarrollo y las trampas del navegador (el build contra el `pnpm dev`, la hidratación): [nuxt/CLAUDE.md](nuxt/CLAUDE.md), sección Commands.
 
 Cuando se monte una suite de verdad, esta tabla se actualiza aquí y el detalle de comandos se queda en el TESTING.md del lado que corresponda.
